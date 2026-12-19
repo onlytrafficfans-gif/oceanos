@@ -221,6 +221,8 @@ sfizz
 fluidsynth
 soundfont-fluid
 noise-suppression-for-voice
+cardinal-standalone
+cardinal-lv2
 
 # ---- AI: local models + tools (see ocean-ai-setup for the rest) -------------
 ollama

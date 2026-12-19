@@ -5,7 +5,7 @@ All notable engineering changes to the Ocean OS build profile.
 ## Ocean Studio (OCN-051)
 - New app Ocean Studio Settings: show or hide each studio app, order or hide the Studio sections, audio latency (5 presets) and sample rate, which app opens videos/songs/pictures/RAW/SVG/MIDI, extra studio downloads, and a health check (realtime group, real-time priority, memory locking, PipeWire, power mode) with fix buttons. Only the user's own files change; joining the realtime group goes through the fixed pkexec helper.
 - System PipeWire config allows 44.1/48/88.2/96 kHz without resampling and buffers down to 32 frames; the default buffer stays safe.
-- 27 more studio packages (instruments, effect plugins, DAWs, animation, subtitles, panoramas, HDR, filters, fonts). REAPER, Bitwig Studio, Natron, Upscayl, Cardinal and OpenShot download from Flathub when opened.
+- 27 more studio packages (instruments, effect plugins, DAWs, animation, subtitles, panoramas, HDR, filters, fonts). REAPER, Bitwig Studio, Natron, Upscayl and OpenShot download from Flathub when opened.
 
 ## CI on the private repo (OCN-050)
 - Pushes run the tests and check every package name in an Arch container and every Flathub id. The ISO builds only when started by hand. The first CI run found two real problems, both fixed: git does not keep the empty /root folder, and OpenShot is not in Arch's official repos.

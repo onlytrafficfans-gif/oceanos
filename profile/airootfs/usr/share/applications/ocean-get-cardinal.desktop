@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Cardinal
-Comment=Modular synthesizer (downloads the first time you open it)
-Exec=ocean-get cardinal
-Icon=ocean-app-cardinal
-Categories=AudioVideo;Audio;
-Terminal=false

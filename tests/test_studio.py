@@ -160,7 +160,7 @@ class Wiring(unittest.TestCase):
         icons = Path(ROOT, "usr/share/icons/hicolor/128x128/apps")
         self.assertIn("Exec=ocean-studio-settings", (apps / "ocean-studio-settings.desktop").read_text())
         self.assertTrue((icons / "ocean-studio.png").exists())
-        for k in ("openshot", "reaper", "bitwig", "natron", "upscayl", "cardinal"):
+        for k in ("openshot", "reaper", "bitwig", "natron", "upscayl"):
             self.assertTrue((apps / f"ocean-get-{k}.desktop").exists(), k)
             self.assertTrue((icons / f"ocean-app-{k}.png").exists(), k)
         self.assertIn('["/usr/bin/ocean-studio-settings"]="0:0:755"', Path(PROFILE, "profiledef.sh").read_text())

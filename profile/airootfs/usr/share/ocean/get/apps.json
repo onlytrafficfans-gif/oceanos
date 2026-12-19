@@ -130,12 +130,6 @@
       "kind": "flatpak",
       "flatpak": "org.upscayl.Upscayl",
       "note": "Upscayl makes small or blurry pictures bigger and sharper with AI, on your own computer (no upload). It needs a graphics card with Vulkan. Ocean downloads it from Flathub."
-    },
-    "cardinal": {
-      "name": "Cardinal",
-      "kind": "flatpak",
-      "flatpak": "studio.kx.distrho.Cardinal",
-      "note": "Cardinal is a free modular synthesizer with hundreds of modules (based on VCV Rack). Ocean downloads it from Flathub."
     }
   }
 }
