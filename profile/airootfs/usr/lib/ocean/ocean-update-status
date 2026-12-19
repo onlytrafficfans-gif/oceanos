@@ -1,0 +1,105 @@
+#!/usr/bin/python3 -I
+"""Ocean update status for the menu's updates card. Runs as the user, never root.
+
+Prints one JSON line:
+  {"ok": true, "last_update": ISO time or null, "checked": ISO time,
+   "count": N, "updates": [{"name", "old", "new"}, ...]}
+or {"ok": false, "error": "...", "last_update": ...}.
+
+- Last update: the newest full system upgrade in /var/log/pacman.log.
+- New updates: `checkupdates` (pacman-contrib), which syncs a private copy of the
+  package lists, so it never touches the system or needs a password.
+Installing is done by Ocean Store (plasma-discover --mode update), not here.
+Results are cached for 30 minutes in ~/.cache/ocean-update/status.json;
+pass --now to check again right away.
+"""
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+LOG = os.environ.get("OCEAN_PACMAN_LOG", "/var/log/pacman.log")
+CACHE_MAX = 30 * 60
+LINE = re.compile(r"^(\S+) (\S+) -> (\S+)$")
+
+
+def last_upgrade(path=None):
+    path = path or LOG
+    last = None
+    try:
+        with open(path, errors="replace") as f:
+            for line in f:
+                if "starting full system upgrade" in line:
+                    m = re.match(r"^\[([^\]]+)\]", line)
+                    if m:
+                        last = m.group(1)
+    except OSError:
+        return None
+    if not last:
+        return None
+    try:
+        return dt.datetime.fromisoformat(last).isoformat()
+    except ValueError:
+        return last
+
+
+def parse(out):
+    ups = []
+    for line in out.splitlines():
+        m = LINE.match(line.strip())
+        if m:
+            ups.append({"name": m.group(1), "old": m.group(2), "new": m.group(3)})
+    return ups
+
+
+def check():
+    if not shutil.which("checkupdates"):
+        raise RuntimeError("The update checker (pacman-contrib) is not installed.")
+    r = subprocess.run(["checkupdates"], capture_output=True, text=True, timeout=300)
+    if r.returncode == 2:          # checkupdates: no updates
+        return []
+    if r.returncode != 0:
+        msg = (r.stderr.strip().splitlines() or ["unknown error"])[-1]
+        raise RuntimeError(f"Could not check for updates: {msg}")
+    return parse(r.stdout)
+
+
+def cache_file():
+    base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    return Path(base) / "ocean-update" / "status.json"
+
+
+def main(argv):
+    if os.geteuid() == 0:
+        return {"ok": False, "error": "Run this as your normal user, not root.", "last_update": None}
+    now = dt.datetime.now().astimezone()
+    cf = cache_file()
+    if "--now" not in argv:
+        try:
+            old = json.loads(cf.read_text())
+            if old.get("ok") and (now - dt.datetime.fromisoformat(old["checked"])).total_seconds() < CACHE_MAX:
+                old["last_update"] = last_upgrade()
+                return old
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    try:
+        ups = check()
+    except (RuntimeError, subprocess.TimeoutExpired, OSError) as e:
+        msg = str(e) if isinstance(e, RuntimeError) else "Could not check for updates right now."
+        return {"ok": False, "error": msg, "last_update": last_upgrade()}
+    res = {"ok": True, "last_update": last_upgrade(), "checked": now.isoformat(timespec="seconds"),
+           "count": len(ups), "updates": ups}
+    try:
+        cf.parent.mkdir(parents=True, exist_ok=True)
+        cf.write_text(json.dumps(res))
+    except OSError:
+        pass
+    return res
+
+
+if __name__ == "__main__":
+    print(json.dumps(main(sys.argv[1:])))

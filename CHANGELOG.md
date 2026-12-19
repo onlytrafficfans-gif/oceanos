@@ -4,6 +4,17 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Update status for the menu's updates card
+- Owner wants a live software updater under "Good morning" in the menu that
+  shows when you last updated and whether new updates exist.
+  /usr/lib/ocean/ocean-update-status (runs as the user, refuses root) prints
+  JSON: last full upgrade from /var/log/pacman.log, new updates from
+  checkupdates (pacman-contrib, private copy of the package lists, no password),
+  cached 30 minutes (--now to force). Installing stays with Ocean Store
+  (plasma-discover --mode update). The card itself needs the custom Ocean menu
+  (owner deciding on the card); until then this is a backend only.
+- tests/test_update.py (6 checks, fake checkupdates and pacman.log) added to CI.
+
 ### 2026-12-19: Chat button (Ocean AI)
 - Owner asked for AI chat on the home screen that connects to ChatGPT or Claude,
   shown as an icon called "Chat" next to the tray. New Plasma widget
