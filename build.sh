@@ -43,6 +43,10 @@ Server = file://$ROOT/localrepo
 CONF
 
 echo "==> 4/4  Building the ISO (this takes a while)"
+# Free space first: the AUR build folders and the build tools' package cache.
+rm -rf /home/ocean-builder/*/ 2>/dev/null || true
+pacman -Scc --noconfirm >/dev/null || true
+df -h "$ROOT" || true
 rm -rf work
 # Git does not keep empty folders: recreate the ones the profile needs.
 mkdir -p profile/airootfs/root
