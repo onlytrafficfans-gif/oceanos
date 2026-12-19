@@ -167,9 +167,8 @@ mypaint
 scribus
 fontforge
 imagemagick
-# Studio extras (Ocean Studio): panoramas, HDR, filters, quick edits, design fonts
+# Studio extras (Ocean Studio): panoramas, filters, quick edits, design fonts
 hugin
-luminance-hdr
 gmic
 krita-plugin-gmic
 pinta
@@ -195,7 +194,6 @@ frei0r-plugins
 subtitlecomposer
 mkvtoolnix-gui
 openscad
-meshlab
 
 # ---- Creative studio: music & audio production -----------------------------
 audacity
@@ -212,7 +210,6 @@ realtime-privileges
 # Studio extras (Ocean Studio): more DAWs, instruments, effect plugins, sounds
 qtractor
 rosegarden
-sonic-pi
 lsp-plugins
 x42-plugins
 calf

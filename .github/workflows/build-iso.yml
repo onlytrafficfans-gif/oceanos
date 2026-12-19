@@ -62,6 +62,7 @@ jobs:
       - name: Every package exists in Arch's repos
         run: bash tests/check_packages.sh
       - name: Every Flathub app id exists
+        if: always()
         run: bash tests/check_flathub.sh
 
   build:
