@@ -1,14 +1,11 @@
 // Part of Ocean Look. Removes the current panels, then builds this layout.
 panels().forEach(function (p) { p.remove(); });
-// Ocean Dock: tilted 3D Apps button, Home, Internet, open apps and Trash on a
-// see-through column on the left edge, centered top to bottom;
-// tray and clock in a small panel top right.
+// Ocean Dock: see-through column on the left edge, centered top to bottom,
+// with Home, Internet, open apps and Trash; the tilted 3D Apps button alone in
+// the bottom-left corner; tray and clock in a small panel top right.
 var p = new Panel;
 p.location = "left"; p.floating = true; p.lengthMode = "fit"; p.alignment = "center";
 p.hiding = "dodgewindows"; p.height = Math.round(gridUnit * 3.4);
-var k = p.addWidget("org.kde.plasma.kickoff");
-k.currentConfigGroup = ["General"];
-k.writeConfig("icon", "ocean-apps");
 var t = p.addWidget("org.kde.plasma.icontasks");
 t.currentConfigGroup = ["General"];
 t.writeConfig("launchers", [
@@ -16,6 +13,12 @@ t.writeConfig("launchers", [
     "applications:ocean-internet.desktop"
 ]);
 p.addWidget("org.kde.plasma.trash");   // shows empty/full, drop files on it
+var c = new Panel;
+c.location = "bottom"; c.floating = true; c.lengthMode = "fit"; c.alignment = "left";
+c.height = Math.round(gridUnit * 3.4);
+var k = c.addWidget("org.kde.plasma.kickoff");
+k.currentConfigGroup = ["General"];
+k.writeConfig("icon", "ocean-apps");
 var top = new Panel;
 top.location = "top"; top.floating = true; top.lengthMode = "fit"; top.alignment = "right";
 top.height = Math.round(gridUnit * 1.8);

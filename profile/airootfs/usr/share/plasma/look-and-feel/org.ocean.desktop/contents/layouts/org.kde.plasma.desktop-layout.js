@@ -1,10 +1,10 @@
 // Ocean default desktop.
 var wallpaper = "/usr/share/wallpapers/Ocean/";
 
-// Clean desktop: no desktop icons. One see-through dock standing up on the left edge, centered top to bottom,
-// holding a
-// single tilted 3D "Apps" button (like the Windows Start button), Home,
-// Internet, the apps that are open right now, and Trash. Tray and clock sit top right.
+// Clean desktop: no desktop icons. A see-through column on the left edge,
+// centered top to bottom: Home, Internet, the apps open right now, and Trash.
+// The tilted 3D "Apps" button sits on its own in the bottom-left corner,
+// like the Windows Start button. Tray and clock sit top right.
 var panel = new Panel;
 panel.location = "left";        // a column on the left edge
 panel.height = Math.round(gridUnit * 3.4);   // the column's width
@@ -13,10 +13,6 @@ panel.lengthMode = "fit";        // shrink to its contents, like a dock
 panel.alignment = "center";     // vertically centered on the left edge
 panel.hiding = "dodgewindows";   // gets out of the way of maximised windows
 
-var kickoff = panel.addWidget("org.kde.plasma.kickoff");
-kickoff.currentConfigGroup = ["General"];
-kickoff.writeConfig("icon", "ocean-apps");
-
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
@@ -24,6 +20,16 @@ tasks.writeConfig("launchers", [
     "applications:ocean-internet.desktop"
 ]);
 panel.addWidget("org.kde.plasma.trash");   // shows empty/full, drop files on it
+
+var corner = new Panel;
+corner.location = "bottom";
+corner.height = Math.round(gridUnit * 3.4);
+corner.floating = true;
+corner.lengthMode = "fit";
+corner.alignment = "left";      // Apps button in the bottom-left corner
+var kickoff = corner.addWidget("org.kde.plasma.kickoff");
+kickoff.currentConfigGroup = ["General"];
+kickoff.writeConfig("icon", "ocean-apps");
 
 var top = new Panel;
 top.location = "top";
