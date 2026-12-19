@@ -31,8 +31,9 @@ for p in AIR.rglob("*"):
 
 # 2. file_permissions entries point at real files
 pdef = (PROFILE / "profiledef.sh").read_text()
+made_by_build = set(re.findall(r"mkdir -p profile/airootfs(/\S+)", (PROFILE.parent / "build.sh").read_text()))
 for path in re.findall(r'\["(/[^"]+)"\]=', pdef):
-    if not (AIR / path.lstrip("/")).exists():
+    if not (AIR / path.lstrip("/")).exists() and path not in made_by_build:
         rec("FAIL", "file_permissions", f"{path} listed but not in airootfs")
 
 # 3. every executable we ship parses

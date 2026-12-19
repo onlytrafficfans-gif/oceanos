@@ -44,6 +44,8 @@ CONF
 
 echo "==> 4/4  Building the ISO (this takes a while)"
 rm -rf work
+# Git does not keep empty folders: recreate the ones the profile needs.
+mkdir -p profile/airootfs/root
 mkarchiso -v -C pacman.build.conf -w work -o out profile
 rm -rf work
 echo

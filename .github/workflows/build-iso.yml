@@ -1,11 +1,12 @@
 # Builds the Ocean OS ISO on GitHub's servers.
 #
-# On every push to main: run the checks, build the ISO, boot it once in a
-# virtual machine and keep the ISO and a screenshot as private build files
-# (Actions > the run > Artifacts) for 14 days. Nothing is published.
+# On every push to main: only the checks run (tests, and every package name
+# checked against Arch's real repos). No ISO is built.
 #
-# A public GitHub Release is only made when someone starts the workflow by
-# hand (Actions > Build Ocean OS ISO > Run workflow) and ticks "publish".
+# Started by hand (Actions > Build Ocean OS ISO > Run workflow): the checks,
+# then the ISO build, one boot in a virtual machine, and the ISO + screenshots
+# kept as private build files (Actions > the run > Artifacts) for 14 days.
+# A public GitHub Release is only made if "publish" is ticked as well.
 name: Build Ocean OS ISO
 
 on:
@@ -51,8 +52,17 @@ jobs:
       - name: Pro Wave downloader tests
         run: python3 tests/test_prowave.py
 
+  packages:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every package exists in Arch's repos
+        run: bash tests/check_packages.sh
+
   build:
-    needs: checks
+    if: github.event_name == 'workflow_dispatch'
+    needs: [checks, packages]
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
