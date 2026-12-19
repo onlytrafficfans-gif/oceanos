@@ -189,6 +189,28 @@ python-pyqt6
 
 # ---- Everyday apps ---------------------------------------------------------
 firefox
+libreoffice-fresh
+xournalpp
+keepassxc
+akregator
+foliate
+kmymoney
+merkuro
+plasma-camera
+blanket
+vym
+librecad
+
+# ---- Connect: phone and other computers -----------------------------------
+kdeconnect
+deskflow
+krdp
+
+# ---- Windows apps (Wine). Many Windows apps and games run; not all do. -----
+wine
+wine-mono
+wine-gecko
+winetricks
 
 # ---- Filesystems -----------------------------------------------------------
 btrfs-progs

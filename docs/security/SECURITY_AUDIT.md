@@ -4,7 +4,7 @@ Date: 2026-12-19. Static review only; nothing here has been observed on a
 running system. No security score is given.
 
 ## In place (implemented, UNTESTED at runtime)
-- firewalld enabled by default; Plasma firewall settings page included.
+- firewalld enabled by default; Plasma firewall settings page included. The public zone adds only the kdeconnect service (1714-1764 TCP/UDP) so phones can find the PC; a phone must still be paired by hand before it can do anything.
 - AppArmor, Landlock, Yama, lockdown and BPF LSMs in the kernel command line.
 - Root account locked after install (`passwd -l root`); admin via `wheel` + sudo.
 - Live-only passwordless sudo file is removed by the installer.

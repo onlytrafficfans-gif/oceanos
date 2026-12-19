@@ -4,6 +4,25 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Zorin OS Pro feature gap closed (apps and layouts)
+- Compared against zorin.com/a/pro and the Zorin OS 18 release notes.
+- Added: libreoffice-fresh (opens Word/Excel/PowerPoint files), Wine with
+  wine-mono, wine-gecko and winetricks (many Windows apps run, not all),
+  kdeconnect (phone link), deskflow (one mouse and keyboard for several PCs),
+  krdp (remote login), xournalpp (handwritten notes), keepassxc (passwords),
+  librecad (2D CAD), vym (mind maps), foliate (e-books), akregator (news feeds),
+  kmymoney (accounts), merkuro (calendar and to-do), plasma-camera, blanket
+  (focus sounds).
+- firewalld public zone now allows the kdeconnect service so phones can find
+  the PC; pairing is still manual.
+- Ocean Look: 5 new layouts (Shelf like ChromeOS, Sidebar like Ubuntu, Compact,
+  Touch, Pantheon like elementary OS), 10 in total. Layout pictures are now
+  drawn by tools/look/make_previews.py.
+- Not added: wireless screen casting (gnome-network-displays is AUR-only),
+  OneDrive in the file manager (kio-onedrive is still in KDE incubation), a
+  Windows-installer helper like Zorin's, a Pomodoro timer.
+- tests/test_desktop.py: 8 checks.
+
 ### 2026-12-19: Clean desktop and 3D Apps button
 - New users get an empty desktop: removed /etc/skel/Desktop/ocean-ai-setup.desktop
   (AI Setup stays in the app menu). The live USB keeps its "Install Ocean OS" icon.

@@ -19,11 +19,16 @@ from PyQt6.QtWidgets import (
 
 SHARE = Path("/usr/share/ocean")
 LAYOUTS = [
-    ("dock",    "Ocean Dock", "A floating dock, centered. Clean and modern."),
-    ("modern",  "Modern",    "Full-width bar with apps in the middle, like Windows 11."),
-    ("classic", "Classic",   "Menu on the left, window names on the bar, like Windows 10."),
-    ("studio",  "Studio",    "Top bar with app menus and a dock, like macOS."),
-    ("focus",   "Focus",     "Minimal top bar, full-screen launcher, hidden dock."),
+    ("dock",     "Ocean Dock", "Apps button in the corner, a side column with Home, Internet and Trash."),
+    ("modern",   "Modern",     "Full-width bar with apps in the middle, like Windows 11."),
+    ("classic",  "Classic",    "Menu on the left, window names on the bar, like Windows 10."),
+    ("studio",   "Studio",     "Top bar with app menus and a dock, like macOS."),
+    ("focus",    "Focus",      "Minimal top bar, full-screen launcher, hidden dock."),
+    ("shelf",    "Shelf",      "Launcher at the left of a bottom shelf, like ChromeOS."),
+    ("sidebar",  "Sidebar",    "Full-height dock on the left and a top bar, like Ubuntu."),
+    ("compact",  "Compact",    "One thin bar with small icons, for small screens."),
+    ("touch",    "Touch",      "Big buttons and a full-screen launcher, for touch screens."),
+    ("pantheon", "Pantheon",   "Slim top bar with the clock centered and a small dock, like elementary OS."),
 ]
 ACCENTS = ["#14b8a6", "#e8c08c", "#0ea5e9", "#3b82f6", "#8b5cf6",
            "#10b981", "#f97316", "#ec4899"]

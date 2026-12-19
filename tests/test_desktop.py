@@ -79,5 +79,26 @@ class Desktop(unittest.TestCase):
         self.assertIn('"ocean-dark" if dark else "ocean-light"', s)
 
 
+    def test_every_ocean_look_layout_has_script_and_preview(self):
+        import ast
+        tree = ast.parse(read(P("usr/bin/ocean-look")))
+        layouts = next(n.value for n in ast.walk(tree) if isinstance(n, ast.Assign)
+                       and getattr(n.targets[0], "id", "") == "LAYOUTS")
+        keys = [e.elts[0].value for e in layouts.elts]
+        self.assertGreaterEqual(len(keys), 10)
+        for k in keys:
+            self.assertTrue(os.path.isfile(P(f"usr/share/ocean/layouts/{k}.js")), k)
+            self.assertTrue(os.path.isfile(P(f"usr/share/ocean/look/previews/{k}.png")), k)
+            self.assertIn("panels().forEach", read(P(f"usr/share/ocean/layouts/{k}.js")), k)
+
+    def test_zorin_pro_gap_apps_listed(self):
+        pk = set(read(os.path.join(ROOT, "..", "packages.x86_64")).split())
+        for name in ("libreoffice-fresh", "wine", "winetricks", "kdeconnect", "deskflow", "krdp",
+                     "xournalpp", "keepassxc", "librecad", "vym", "foliate", "akregator",
+                     "kmymoney", "merkuro", "plasma-camera", "blanket"):
+            self.assertIn(name, pk)
+        self.assertIn('<service name="kdeconnect"/>', read(P("etc/firewalld/zones/public.xml")))
+
+
 if __name__ == "__main__":
     unittest.main()

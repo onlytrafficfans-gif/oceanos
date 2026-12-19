@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ocean OS: firewalld's stock "public" zone plus KDE Connect (ports 1714-1764),
+     so a phone can find this computer. Phones still have to be paired by hand. -->
+<zone>
+  <short>Public</short>
+  <description>For use in public areas. You do not trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted.</description>
+  <service name="ssh"/>
+  <service name="dhcpv6-client"/>
+  <service name="kdeconnect"/>
+  <forward/>
+</zone>
