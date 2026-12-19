@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Internet
+Comment=Browse the web
+Exec=firefox %u
+Icon=web-browser
+StartupWMClass=firefox
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+NoDisplay=true

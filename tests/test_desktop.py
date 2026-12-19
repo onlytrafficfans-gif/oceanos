@@ -21,14 +21,26 @@ class Desktop(unittest.TestCase):
     def test_no_desktop_icons_for_new_users(self):
         self.assertFalse(os.path.exists(P("etc/skel/Desktop")))
 
-    def test_dock_has_apps_button_and_nothing_pinned(self):
+    def test_dock_has_apps_home_internet_trash(self):
         for f in (LAYOUT, DOCK):
             s = read(f)
             self.assertIn('writeConfig("icon", "ocean-apps")', s, f)
-            self.assertIn('writeConfig("launchers", [])', s, f)
-            self.assertNotIn("applications:", s, f)
+            self.assertEqual(re.findall(r"applications:([\w.-]+)", s),
+                             ["ocean-home.desktop", "ocean-internet.desktop"], f)
+            self.assertIn('addWidget("org.kde.plasma.trash")', s, f)
             self.assertIn('alignment = "right"', s, f)  # tray + clock top right
             self.assertRegex(s, r'(panel|p)\.alignment = "left"')  # Apps button bottom-left corner
+
+    def test_home_and_internet_launchers_use_3d_icons(self):
+        import configparser
+        for name, icon in (("ocean-home", "user-home"), ("ocean-internet", "web-browser")):
+            c = configparser.ConfigParser(interpolation=None)
+            c.read(P(f"usr/share/applications/{name}.desktop"))
+            e = c["Desktop Entry"]
+            self.assertEqual(e["Icon"], icon)
+            self.assertTrue(os.path.exists(P(f"usr/share/icons/Ocean-Light/ocean3d/places/48/{icon}.png")) or
+                            os.path.exists(P(f"usr/share/icons/Ocean-Light/ocean3d/apps/48/{icon}.png")), icon)
+            self.assertIn(e["Exec"].split()[0], ("dolphin", "firefox"))
 
     def test_apps_icon_all_sizes_transparent(self):
         for n in (16, 22, 24, 32, 48, 64, 128, 256, 512):

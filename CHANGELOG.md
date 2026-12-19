@@ -10,7 +10,10 @@ All notable engineering changes to the Ocean OS build profile.
 - Default dock (and the Ocean Look "dock" layout), in the bottom-left corner, holds only a tilted 3D
   **Apps** button (`ocean-apps`, the Ocean logo leaned back in perspective, no
   shadow, made by tools/icons/make_tilted_apps_icon.py) plus apps that are open.
-  Nothing is pinned. Tray and clock moved to a small panel at the top right.
+  Pinned beside it: Home (ocean-home.desktop, opens Dolphin), Internet
+  (ocean-internet.desktop, opens Firefox) and the Plasma Trash widget (shows
+  empty/full, accepts dropped files), all drawn with the owner's 3D icons.
+  Tray and clock moved to a small panel at the top right.
 - New Plasma styles **ocean-dark** / **ocean-light**: see-through panel
   background with empty shadow elements, everything else from Breeze. Set as
   the default style and by Ocean Look when switching dark/light.

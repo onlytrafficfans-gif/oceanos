@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Home
+Comment=Open your Home folder
+Exec=dolphin --new-window
+Icon=user-home
+StartupWMClass=dolphin
+NoDisplay=true

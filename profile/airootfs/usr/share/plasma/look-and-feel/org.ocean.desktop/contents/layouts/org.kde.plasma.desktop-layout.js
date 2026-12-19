@@ -1,9 +1,9 @@
-// Ocean default desktop: one floating, centered "dock-style" panel at the bottom.
+// Ocean default desktop.
 var wallpaper = "/usr/share/wallpapers/Ocean/";
 
 // Clean desktop: no desktop icons. One see-through dock in the bottom-left corner holding a
-// single tilted 3D "Apps" button (like the Windows Start button) plus the apps
-// that are open right now. Nothing is pinned. Tray and clock sit top right.
+// single tilted 3D "Apps" button (like the Windows Start button), Home,
+// Internet, the apps that are open right now, and Trash. Tray and clock sit top right.
 var panel = new Panel;
 panel.location = "bottom";
 panel.height = Math.round(gridUnit * 3.4);
@@ -18,7 +18,11 @@ kickoff.writeConfig("icon", "ocean-apps");
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", []);
+tasks.writeConfig("launchers", [
+    "applications:ocean-home.desktop",
+    "applications:ocean-internet.desktop"
+]);
+panel.addWidget("org.kde.plasma.trash");   // shows empty/full, drop files on it
 
 var top = new Panel;
 top.location = "top";

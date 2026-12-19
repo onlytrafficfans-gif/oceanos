@@ -109,6 +109,9 @@ class Icons(unittest.TestCase):
     def test_ocean_desktop_icons_exist(self):
         have = {os.path.splitext(os.path.basename(p))[0]
                 for p in glob.glob(os.path.join(ICONS, "hicolor/**/*.*"), recursive=True)}
+        # Standard names (user-home, web-browser) may come from the Ocean theme itself.
+        have |= {os.path.splitext(os.path.basename(p))[0]
+                 for p in glob.glob(os.path.join(ICONS, "Ocean-Light/ocean3d/**/*.*"), recursive=True)}
         for f in glob.glob(os.path.join(A, "usr/share/applications/ocean-*.desktop")):
             with open(f) as fh:
                 icon = next((l.split("=", 1)[1].strip() for l in fh if l.startswith("Icon=")), None)
