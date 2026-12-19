@@ -34,4 +34,7 @@ file_permissions=(
   ["/usr/local/bin/ocean-ai-setup"]="0:0:755"
   ["/usr/local/bin/ocean-webapp"]="0:0:755"
   ["/usr/bin/ocean-look"]="0:0:755"
+  ["/usr/bin/ocean-shift"]="0:0:755"
+  ["/usr/lib/ocean-shift/ocean-shift-helper"]="0:0:755"
+  ["/usr/lib/ocean-shift/ocean-shift-shortcut"]="0:0:755"
 )

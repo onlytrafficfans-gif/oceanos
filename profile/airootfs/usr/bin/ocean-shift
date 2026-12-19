@@ -1,0 +1,274 @@
+#!/usr/bin/python3 -I
+"""Ocean Shift - pick which operating system to start next.
+
+Runs as the logged-in user (never as root). Physical systems need a restart:
+the only privileged step is a one-time boot choice, done by
+/usr/lib/ocean-shift/ocean-shift-helper through pkexec (polkit action
+org.oceanos.shift.set-next-boot). Virtual machines open in a window with no
+restart.
+
+Keys: Left/Right/Tab move, Enter or Space choose, Esc or F6 close.
+Choosing a physical system always opens a confirmation whose default button is
+Cancel, so no single keypress can restart the computer.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/ocean-shift")
+from oceanshift.discovery import Target, discover  # noqa: E402
+
+from PyQt6.QtCore import QObject, QRunnable, Qt, QThreadPool, pyqtSignal  # noqa: E402
+from PyQt6.QtGui import QIcon, QKeySequence, QShortcut  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QApplication, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+    QScrollArea, QVBoxLayout, QWidget,
+)
+
+HELPER = "/usr/lib/ocean-shift/ocean-shift-helper"
+TEAL, SAND = "#14b8a6", "#e8c08c"
+
+ICONS = {
+    "ocean": ["ocean-logo"], "windows": ["distributor-logo-windows", "windows"],
+    "vm": ["virt-manager", "computer"], "recovery": ["system-reboot", "view-refresh"],
+}
+
+
+def icon_for(os_id: str) -> QIcon:
+    names = ICONS.get(os_id, []) + [f"distributor-logo-{os_id}", "computer"]
+    for n in names:
+        ic = QIcon.fromTheme(n)
+        if not ic.isNull():
+            return ic
+    return QIcon()
+
+
+class _Signals(QObject):
+    done = pyqtSignal(list, str)
+
+
+class DiscoverJob(QRunnable):
+    def __init__(self) -> None:
+        super().__init__()
+        self.signals = _Signals()
+
+    def run(self) -> None:
+        try:
+            self.signals.done.emit(discover(), "")
+        except Exception as exc:  # shown to the user, never swallowed
+            self.signals.done.emit([], f"Could not look for systems: {exc}")
+
+
+class Card(QFrame):
+    def __init__(self, t: Target, on_pick) -> None:
+        super().__init__()
+        self.t, self.on_pick = t, on_pick
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setFixedSize(220, 250)
+        self.setObjectName("card")
+        lay = QVBoxLayout(self)
+        lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        ic = QLabel()
+        ic.setPixmap(icon_for(t.os_id).pixmap(88, 88))
+        ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        name = QLabel(t.name)
+        name.setWordWrap(True)
+        name.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        name.setStyleSheet("font-size: 16px; font-weight: 600;")
+        if t.current:
+            badge = "You are using this now"
+        elif t.kind == "vm":
+            badge = "Virtual machine, opens in a window"
+        elif t.kind == "recovery":
+            badge = "Restart once with the safe kernel"
+        else:
+            badge = "Needs a restart"
+        sub = QLabel(t.reason if not t.available else badge)
+        sub.setWordWrap(True)
+        sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        sub.setStyleSheet(f"color: {SAND if t.available else '#f87171'}; font-size: 12px;")
+        for w in (ic, name, sub):
+            lay.addWidget(w)
+        self.setEnabled(t.available and not t.current)
+        self.setToolTip(t.detail)
+
+    def keyPressEvent(self, e) -> None:
+        if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.on_pick(self.t)
+        else:
+            super().keyPressEvent(e)
+
+    def mouseReleaseEvent(self, e) -> None:
+        if e.button() == Qt.MouseButton.LeftButton and self.isEnabled():
+            self.on_pick(self.t)
+
+
+class Overlay(QWidget):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("Ocean Shift")
+        self.setWindowIcon(QIcon.fromTheme("ocean-logo"))
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setStyleSheet(f"""
+            QWidget#panel {{ background: rgba(8, 20, 28, 225); border-radius: 22px; }}
+            QLabel {{ color: #e6f4f1; }}
+            QFrame#card {{ background: rgba(255,255,255,18); border-radius: 18px;
+                          border: 2px solid transparent; }}
+            QFrame#card:focus {{ border: 2px solid {TEAL}; background: rgba(20,184,166,40); }}
+            QFrame#card:disabled QLabel {{ color: #7b8a8f; }}
+            QPushButton {{ color: #e6f4f1; background: rgba(255,255,255,25); border: none;
+                          border-radius: 10px; padding: 8px 18px; }}
+            QPushButton:focus {{ outline: none; border: 2px solid {TEAL}; }}
+        """)
+        outer = QVBoxLayout(self)
+        outer.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        panel = QWidget(objectName="panel")
+        outer.addWidget(panel)
+        self.lay = QVBoxLayout(panel)
+        self.lay.setContentsMargins(36, 28, 36, 28)
+        title = QLabel("Switch operating system")
+        title.setStyleSheet("font-size: 24px; font-weight: 700;")
+        hint = QLabel("Arrow keys to move, Enter to choose, Esc to close. "
+                      "Physical systems start after a restart; your default stays Ocean OS.")
+        hint.setStyleSheet("color: #9fb7b4;")
+        self.status = QLabel("Looking for installed systems and virtual machines…")
+        self.row = QHBoxLayout()
+        self.row.setSpacing(18)
+        holder = QWidget()
+        holder.setLayout(self.row)
+        scroll = QScrollArea()
+        scroll.setWidget(holder)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setStyleSheet("background: transparent;")
+        scroll.setMinimumHeight(275)
+        close = QPushButton("Close")
+        close.clicked.connect(self.close)
+        for w in (title, hint, self.status, scroll):
+            self.lay.addWidget(w)
+        self.lay.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
+        for key in ("Esc", "F6"):
+            QShortcut(QKeySequence(key), self, activated=self.close)
+        self.cards: list[Card] = []
+        job = DiscoverJob()
+        job.signals.done.connect(self.show_targets)
+        QThreadPool.globalInstance().start(job)
+
+    # ---------------------------------------------------------------- list
+    def show_targets(self, targets: list, error: str) -> None:
+        if error:
+            self.status.setText(error)
+            return
+        if not targets:
+            self.status.setText("No other operating systems or virtual machines were found.")
+            return
+        self.status.setText("")
+        for t in targets:
+            c = Card(t, self.pick)
+            self.cards.append(c)
+            self.row.addWidget(c)
+        first = next((c for c in self.cards if c.isEnabled()), None)
+        if first:
+            first.setFocus()
+        else:
+            self.status.setText("Nothing here can be started right now. Hover a card to see why.")
+
+    def keyPressEvent(self, e) -> None:
+        enabled = [c for c in self.cards if c.isEnabled()]
+        if enabled and e.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+            cur = QApplication.focusWidget()
+            i = enabled.index(cur) if cur in enabled else 0
+            i = (i + (1 if e.key() == Qt.Key.Key_Right else -1)) % len(enabled)
+            enabled[i].setFocus()
+        else:
+            super().keyPressEvent(e)
+
+    # ---------------------------------------------------------------- actions
+    def pick(self, t: Target) -> None:
+        if t.kind == "vm":
+            self.open_vm(t)
+        else:
+            self.restart_into(t)
+
+    def open_vm(self, t: Target) -> None:
+        uri = t.extra.get("uri", "qemu:///session")
+        if "running" not in t.detail:
+            p = subprocess.run(["virsh", "-c", uri, "start", t.ident],
+                               capture_output=True, text=True)
+            if p.returncode != 0:
+                QMessageBox.warning(self, "Ocean Shift",
+                                    f"Could not start {t.name}:\n{p.stderr.strip()[:400]}")
+                return
+        if shutil.which("virt-manager"):
+            subprocess.Popen(["virt-manager", "--connect", uri, "--show-domain-console", t.ident],
+                             start_new_session=True)
+        self.close()
+
+    def restart_into(self, t: Target) -> None:
+        box = QMessageBox(self)
+        box.setWindowTitle("Ocean Shift")
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setText(f"Start {t.name} next?")
+        box.setInformativeText(
+            "This needs a restart. Save your work first: Ocean OS will ask open apps "
+            "to close, and any app with unsaved changes can stop the restart.\n\n"
+            "This is a one-time choice. After that the computer starts Ocean OS again as usual.")
+        now = box.addButton("Restart now", QMessageBox.ButtonRole.AcceptRole)
+        later = box.addButton("Next time I restart", QMessageBox.ButtonRole.ActionRole)
+        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(cancel)        # Enter alone never restarts
+        box.setEscapeButton(cancel)
+        box.exec()
+        if box.clickedButton() not in (now, later):
+            return
+        if t.kind == "uefi":
+            args = ["bootnext", t.ident]
+        else:   # grub (BIOS) and recovery both use a one-time GRUB entry
+            args = ["grub-once", t.ident]
+        p = subprocess.run(["pkexec", HELPER, *args], capture_output=True, text=True)
+        if p.returncode != 0:
+            msg = p.stderr.strip() or "The change was cancelled or not allowed."
+            if p.returncode in (126, 127):
+                msg = "Permission was not given, nothing was changed."
+            QMessageBox.warning(self, "Ocean Shift", f"Nothing was changed.\n\n{msg[:400]}")
+            return
+        if box.clickedButton() is later:
+            QMessageBox.information(self, "Ocean Shift",
+                                    f"{t.name} will start the next time you restart.")
+            self.close()
+            return
+        self.graceful_reboot(t)
+
+    def graceful_reboot(self, t: Target) -> None:
+        """Ask the desktop to log out and restart (apps can save or object)."""
+        for tool in ("qdbus6", "qdbus"):
+            if shutil.which(tool):
+                p = subprocess.run([tool, "org.kde.Shutdown", "/Shutdown", "logoutAndReboot"],
+                                   capture_output=True, text=True)
+                if p.returncode == 0:
+                    self.close()
+                    return
+        QMessageBox.information(
+            self, "Ocean Shift",
+            f"{t.name} is set for the next start, but the desktop could not be asked to "
+            "restart. Restart from the menu when you are ready.")
+        self.close()
+
+
+def main() -> int:
+    if os.geteuid() == 0:
+        print("ocean-shift: do not run the interface as root", file=sys.stderr)
+        return 1
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-shift")
+    w = Overlay()
+    w.showFullScreen()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

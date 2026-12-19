@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Shift shortcut setup
+Exec=/usr/lib/ocean-shift/ocean-shift-shortcut
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

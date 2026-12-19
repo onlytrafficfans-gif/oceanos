@@ -1,0 +1,135 @@
+#!/usr/bin/python3 -I
+"""Ocean Shift privileged helper. Runs as root via pkexec (polkit action
+org.oceanos.shift.set-next-boot). It can ONLY:
+
+  bootnext <XXXX>     set the UEFI one-time boot entry (efibootmgr -n)
+  clear-bootnext      remove a pending one-time boot (efibootmgr -N)
+  grub-once <id>      set a one-time GRUB entry (grub-reboot), BIOS/recovery
+
+Every argument is validated against the live system before use. It never
+reboots, never changes BootOrder or the default OS, and never runs anything else.
+"""
+import os
+import re
+import subprocess
+import sys
+
+# The package sits next to this file (/usr/lib/ocean-shift, root-owned).
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from oceanshift.discovery import _read, parse_efibootmgr, parse_grub_cfg  # noqa: E402
+
+TEST = os.environ.get("OCEAN_SHIFT_TEST") == "1" and os.geteuid() != 0
+EFIBOOTMGR = os.environ.get("OCEAN_SHIFT_EFIBOOTMGR", "efibootmgr") if TEST else "/usr/bin/efibootmgr"
+GRUB_REBOOT = os.environ.get("OCEAN_SHIFT_GRUB_REBOOT", "grub-reboot") if TEST else "/usr/bin/grub-reboot"
+GRUB_CFG = os.environ.get("OCEAN_SHIFT_GRUB_CFG", "/boot/grub/grub.cfg") if TEST else "/boot/grub/grub.cfg"
+PACMAN_LOCK = os.environ.get("OCEAN_SHIFT_PACMAN_LOCK", "/var/lib/pacman/db.lck") if TEST else "/var/lib/pacman/db.lck"
+BUSY_PROCS = {"pacman", "cryptsetup", "mkinitcpio", "grub-install", "grub-mkconfig",
+              "fwupdmgr", "fwupd", "snapper", "btrfs", "dd", "mkfs"}
+
+
+def log(msg: str) -> None:
+    # Only what changed. No user names, no file paths of personal data.
+    subprocess.run(["logger", "-t", "ocean-shift", msg], check=False)
+
+
+def die(msg: str, code: int = 1) -> None:
+    print(f"ocean-shift-helper: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def busy_reason() -> str | None:
+    if os.path.exists(PACMAN_LOCK):
+        return "a software update is running (pacman lock present)"
+    if TEST:
+        return None
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{pid}/comm") as f:
+                name = f.read().strip()
+        except OSError:
+            continue
+        if name in BUSY_PROCS:
+            return f"'{name}' is running (system maintenance in progress)"
+    return None
+
+
+def efi_state() -> dict:
+    p = subprocess.run([EFIBOOTMGR, "-v"], capture_output=True, text=True)
+    if p.returncode != 0:
+        die("could not read UEFI boot entries")
+    return parse_efibootmgr(p.stdout)
+
+
+def cmd_bootnext(num: str) -> None:
+    if not re.fullmatch(r"[0-9A-Fa-f]{4}", num):
+        die("invalid boot entry number", 2)
+    num = num.upper()
+    st = efi_state()
+    entry = next((e for e in st["entries"] if e["num"] == num), None)
+    if entry is None:
+        die(f"boot entry {num} does not exist", 3)
+    if not entry["active"]:
+        die(f"boot entry {num} is disabled", 3)
+    if not entry["loader"]:
+        die(f"boot entry {num} has no loader file", 3)
+    why = busy_reason()
+    if why:
+        die(f"not switching now: {why}", 4)
+    p = subprocess.run([EFIBOOTMGR, "-n", num], capture_output=True, text=True)
+    if p.returncode != 0:
+        die(f"efibootmgr failed: {p.stderr.strip()[:200]}", 5)
+    if efi_state()["next"] != num:
+        die("BootNext did not stick (firmware refused the change)", 6)
+    log(f"BootNext set to {num} ({entry['label']})")
+    print(f"OK BootNext={num}")
+
+
+def cmd_clear() -> None:
+    st = efi_state()
+    if st["next"] is None:
+        print("OK nothing pending")
+        return
+    p = subprocess.run([EFIBOOTMGR, "-N"], capture_output=True, text=True)
+    if p.returncode != 0:
+        die("efibootmgr -N failed", 5)
+    log("BootNext cleared")
+    print("OK cleared")
+
+
+def cmd_grub_once(ident: str) -> None:
+    if len(ident) > 200 or not re.fullmatch(r"[\w .:()+/,'>-]+", ident):
+        die("invalid GRUB entry id", 2)
+    try:
+        entries = parse_grub_cfg(_read(GRUB_CFG))
+    except OSError:
+        die("cannot read GRUB menu", 3)
+    if ident not in {e["id"] for e in entries}:
+        die("that GRUB entry does not exist", 3)
+    why = busy_reason()
+    if why:
+        die(f"not switching now: {why}", 4)
+    p = subprocess.run([GRUB_REBOOT, ident], capture_output=True, text=True)
+    if p.returncode != 0:
+        die(f"grub-reboot failed: {p.stderr.strip()[:200]}", 5)
+    log(f"GRUB one-time entry set ({ident})")
+    print("OK grub-once")
+
+
+def main(argv: list[str]) -> None:
+    if os.geteuid() != 0 and not TEST:
+        die("must be run through pkexec", 77)
+    if not argv:
+        die("usage: bootnext XXXX | clear-bootnext | grub-once ID", 2)
+    action, args = argv[0], argv[1:]
+    if action == "bootnext" and len(args) == 1:
+        cmd_bootnext(args[0])
+    elif action == "clear-bootnext" and not args:
+        cmd_clear()
+    elif action == "grub-once" and len(args) == 1:
+        cmd_grub_once(args[0])
+    else:
+        die("unknown or malformed command", 2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -1,0 +1,7 @@
+BootCurrent: 0000
+BootOrder: 0000,0007,0008
+Boot0000* Ocean	HD(1,GPT,aa,0x800,0x100000)/File(\EFI\Ocean\grubx64.efi)
+Boot0007* Windows Boot Manager	VenHw(99e275e7-75a0-4b37-a2e6-c5385e6c00cb)
+Boot0008  Old Windows	HD(1,GPT,bb,0x800,0x32000)/File(\EFI\Microsoft\Boot\bootmgfw.efi)
+garbage line that efibootmgr would never print
+Boot00ZZ* not hex

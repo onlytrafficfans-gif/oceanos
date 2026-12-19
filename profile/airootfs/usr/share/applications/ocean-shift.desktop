@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Shift
+GenericName=Switch operating system
+Comment=Start another installed operating system or a virtual machine
+Exec=ocean-shift
+Icon=ocean-logo
+Categories=System;
+Keywords=boot;dual boot;windows;switch;restart;virtual machine;
+X-KDE-Shortcuts=F6

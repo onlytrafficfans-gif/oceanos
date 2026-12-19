@@ -1,0 +1,15 @@
+[Unit]
+Description=Ocean Shift: clear a used one-time GRUB choice
+Documentation=file:///usr/share/doc/ocean-os/OCEAN_SHIFT.md
+# GRUB cannot write its environment file on Btrfs, so a one-time choice made
+# with grub-reboot would repeat on every start. Clearing it after a successful
+# boot makes it one-time again. Harmless when nothing is set.
+ConditionPathExists=/boot/grub/grubenv
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/grub-editenv /boot/grub/grubenv unset next_entry
+
+[Install]
+WantedBy=multi-user.target

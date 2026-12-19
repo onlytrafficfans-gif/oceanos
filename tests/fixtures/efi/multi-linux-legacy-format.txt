@@ -1,0 +1,8 @@
+BootCurrent: 0001
+BootNext: 0003
+Timeout: 2 seconds
+BootOrder: 0001,0002,0003,0005
+Boot0001* Ocean HD(1,GPT,aa,0x800,0x100000)/File(\EFI\Ocean\grubx64.efi)
+Boot0002* ubuntu HD(1,GPT,aa,0x800,0x100000)/File(\EFI\ubuntu\shimx64.efi)
+Boot0003* Fedora HD(1,GPT,aa,0x800,0x100000)/File(\EFI\fedora\shimx64.efi)
+Boot0005  Linux Mint HD(1,GPT,aa,0x800,0x100000)/File(\EFI\ubuntu\shimx64.efi)

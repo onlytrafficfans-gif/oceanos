@@ -219,3 +219,9 @@ spice-vdagent
 # ---- Accessibility (screen reader boot option) -----------------------------
 espeakup
 brltty
+qemu-desktop
+libvirt
+virt-manager
+dnsmasq
+edk2-ovmf
+swtpm

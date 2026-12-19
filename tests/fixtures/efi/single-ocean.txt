@@ -1,0 +1,5 @@
+BootCurrent: 0000
+Timeout: 1 seconds
+BootOrder: 0000,0001
+Boot0000* Ocean	HD(1,GPT,6f1c3c2a-0000-4000-8000-000000000001,0x800,0x100000)/File(\EFI\Ocean\grubx64.efi)
+Boot0001* UEFI OS	PciRoot(0x0)/Pci(0x1,0x1)/Sata(0,65535,0)

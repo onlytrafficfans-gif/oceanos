@@ -1,0 +1,35 @@
+#!/bin/bash
+# Give Ocean Shift its keyboard shortcut for this user, once.
+# F6 is used if no other global shortcut already has it; otherwise Meta+F6.
+# Note: inside apps, F6 is also "focus address bar" in browsers and Dolphin;
+# a global shortcut takes priority there. Users can change it in
+# System Settings > Keyboard > Shortcuts.
+set -u
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+flag="$cfg/ocean-shift/shortcut-done"
+[[ -e $flag ]] && exit 0
+rc="$cfg/kglobalshortcutsrc"
+key="F6"
+# kglobalshortcutsrc lines look like: action=Active keys,Default keys,Name
+# where several keys are separated by a TAB.
+f6_taken() {
+    awk -F'=' '
+        /^\[/ { grp=$0; next }
+        grp != "[services][ocean-shift.desktop]" && NF > 1 {
+            split(substr($0, index($0, "=") + 1), f, ",")
+            n = split(f[1], keys, "\t")
+            for (i = 1; i <= n; i++) if (keys[i] == "F6") found = 1
+        }
+        END { exit !found }' "$rc"
+}
+if [[ -f $rc ]] && f6_taken; then
+    key="Meta+F6"
+fi
+if ! kwriteconfig6 --file kglobalshortcutsrc --group services --group ocean-shift.desktop \
+        --key _launch "$key"; then
+    echo "ocean-shift-shortcut: could not save the shortcut" >&2
+    exit 1
+fi
+mkdir -p "${flag%/*}" && echo "$key" > "$flag"
+# Ask the shortcut service to reload, if it is running.
+qdbus6 org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel.reloadConfig >/dev/null 2>&1 || true
