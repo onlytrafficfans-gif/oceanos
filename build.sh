@@ -16,12 +16,13 @@ echo "==> 1/4  Installing build tools"
 grep -q '^\[multilib\]' /etc/pacman.conf || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
 pacman -Syu --noconfirm --needed archiso git base-devel sudo
 
-echo "==> 2/4  Building the Calamares installer from the AUR"
-# Calamares is not in Arch's official repos, so we build it into a local repo.
+echo "==> 2/4  Building the Calamares installer and the Brave browser from the AUR"
+# Calamares and Brave are not in Arch's official repos, so we build them into a local repo.
+# brave-bin repackages Brave's own official Linux build.
 id ocean-builder &>/dev/null || useradd -m ocean-builder
 echo "ocean-builder ALL=(ALL) NOPASSWD: /usr/bin/pacman" > /etc/sudoers.d/ocean-builder
 mkdir -p "$ROOT/localrepo"
-for pkg in ckbcomp calamares; do
+for pkg in ckbcomp calamares brave-bin; do
     if ls "$ROOT/localrepo/${pkg}-"*.pkg.tar.zst &>/dev/null; then
         echo "    $pkg already built, skipping"; continue
     fi

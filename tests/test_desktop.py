@@ -44,7 +44,7 @@ class Desktop(unittest.TestCase):
             self.assertEqual(e["Icon"], icon)
             self.assertTrue(os.path.exists(P(f"usr/share/icons/Ocean-Light/ocean3d/places/48/{icon}.png")) or
                             os.path.exists(P(f"usr/share/icons/Ocean-Light/ocean3d/apps/48/{icon}.png")), icon)
-            self.assertIn(e["Exec"].split()[0], ("dolphin", "firefox"))
+            self.assertIn(e["Exec"].split()[0], ("dolphin", "brave"))
 
     def test_apps_icon_all_sizes_transparent(self):
         for n in (16, 22, 24, 32, 48, 64, 128, 256, 512):

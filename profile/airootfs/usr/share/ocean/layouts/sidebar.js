@@ -10,7 +10,7 @@ function pinned(widget) {
     widget.currentConfigGroup = ["General"];
     widget.writeConfig("launchers", [
         "applications:org.kde.dolphin.desktop",
-        "applications:firefox.desktop",
+        "applications:ocean-internet.desktop",
         "applications:org.kde.konsole.desktop",
         "applications:org.kde.discover.desktop",
         "applications:systemsettings.desktop"

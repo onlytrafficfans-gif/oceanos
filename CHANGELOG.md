@@ -4,6 +4,16 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Brave is the main browser
+- Owner does not want Firefox. Brave (brave-bin from the AUR, a repackage of
+  Brave's official Linux build) is built by build.sh and set as the default for
+  web links and HTML files (/etc/xdg/mimeapps.list). The dock's Internet button
+  and every Ocean Look layout open it through ocean-internet.desktop.
+- Firefox removed from the ISO (still in Ocean Store). Chromium stays: the AI
+  web apps use it.
+- Pending owner's pick on the browser card (Brave recommended; Vivaldi,
+  Chrome, Chromium offered).
+
 ### 2026-12-19: Ocean Helper and Ocean app names
 - **Ocean Helper** (/usr/bin/ocean-helper, PyQt6, runs as the user, never root):
   opens when a Windows installer (.exe/.msi) is double-clicked (default handler

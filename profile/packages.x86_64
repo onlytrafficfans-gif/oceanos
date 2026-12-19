@@ -188,7 +188,7 @@ kdialog
 python-pyqt6
 
 # ---- Everyday apps ---------------------------------------------------------
-firefox
+brave-bin
 libreoffice-fresh
 xournalpp
 keepassxc

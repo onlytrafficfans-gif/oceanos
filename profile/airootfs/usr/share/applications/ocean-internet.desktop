@@ -2,8 +2,8 @@
 Type=Application
 Name=Internet
 Comment=Browse the web
-Exec=firefox %u
+Exec=brave %U
 Icon=web-browser
-StartupWMClass=firefox
+StartupWMClass=brave-browser
 MimeType=x-scheme-handler/http;x-scheme-handler/https;
 NoDisplay=true

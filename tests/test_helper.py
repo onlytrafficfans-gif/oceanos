@@ -22,7 +22,8 @@ class Matching(unittest.TestCase):
 
     def test_common_installers(self):
         self.check("ChromeSetup.exe", "Google Chrome", "installed")
-        self.check("Firefox Installer.exe", "Firefox", "installed")
+        self.check("Firefox Installer.exe", "Firefox", "store")
+        self.check("BraveBrowserSetup.exe", "Brave", "installed")
         self.check("SteamSetup.exe", "Steam", "installed")          # not "Teams"
         self.check("TeamsSetup_c_w_.exe", "Microsoft Teams", "web")
         self.check("OperaSetup.exe", "Opera", "store")
@@ -67,6 +68,19 @@ class Database(unittest.TestCase):
         c.read(os.path.join(ROOT, "etc/xdg/mimeapps.list"))
         self.assertEqual(c["Default Applications"]["application/x-ms-dos-executable"], "ocean-helper.desktop")
         self.assertIn("ocean-helper", read("usr/bin/ocean-helper"))
+
+    def test_brave_is_default_browser(self):
+        c = configparser.ConfigParser()
+        c.read(os.path.join(ROOT, "etc/xdg/mimeapps.list"))
+        d = c["Default Applications"]
+        for t in ("text/html", "x-scheme-handler/http", "x-scheme-handler/https"):
+            self.assertEqual(d[t], "brave-browser.desktop")
+        pk = read("..", "packages.x86_64").split()
+        self.assertIn("brave-bin", pk)
+        self.assertNotIn("firefox", pk)
+        self.assertIn("brave-bin", read("..", "..", "build.sh"))
+        for f in os.listdir(os.path.join(ROOT, "usr/share/ocean/layouts")):
+            self.assertNotIn("firefox.desktop", read("usr/share/ocean/layouts", f), f)
 
     def test_branding_script_and_hook(self):
         hook = read("etc/pacman.d/hooks/ocean-branding.hook")

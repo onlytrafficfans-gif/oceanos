@@ -5,3 +5,7 @@ application/vnd.microsoft.portable-executable=ocean-helper.desktop
 application/x-msi=ocean-helper.desktop
 application/x-ms-installer=ocean-helper.desktop
 application/x-msdos-program=ocean-helper.desktop
+text/html=brave-browser.desktop
+x-scheme-handler/http=brave-browser.desktop
+x-scheme-handler/https=brave-browser.desktop
+application/xhtml+xml=brave-browser.desktop
