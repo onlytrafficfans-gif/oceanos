@@ -1,0 +1,31 @@
+#!/usr/bin/python3 -I
+"""Called by the Ocean AI home screen widget. Never run as root.
+
+Argument: base64 of the URI-encoded JSON {"provider": ..., "messages": [...]}.
+(The widget encodes it this way so the text can never be read by the shell.)
+Prints one JSON line: {"ok": true, "text": ...} or {"ok": false, "error": ...}.
+"""
+import base64, binascii, json, os, sys, urllib.parse
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "ocean-ai"))  # /usr/lib/ocean-ai
+from oceanai.core import AIError, ask  # noqa: E402
+
+
+def main(argv):
+    if os.geteuid() == 0:
+        return {"ok": False, "error": "Ocean AI does not run as the administrator (root)."}
+    if len(argv) != 2:
+        return {"ok": False, "error": "Ocean AI got no question."}
+    try:
+        req = json.loads(urllib.parse.unquote(base64.b64decode(argv[1], validate=True).decode("ascii")))
+    except (binascii.Error, ValueError, UnicodeDecodeError):
+        return {"ok": False, "error": "Ocean AI could not read the question."}
+    if not isinstance(req, dict):
+        return {"ok": False, "error": "Ocean AI could not read the question."}
+    try:
+        return {"ok": True, "text": ask(req.get("provider", ""), req.get("messages"))}
+    except AIError as e:
+        return {"ok": False, "error": str(e)}
+
+
+if __name__ == "__main__":
+    print(json.dumps(main(sys.argv)))

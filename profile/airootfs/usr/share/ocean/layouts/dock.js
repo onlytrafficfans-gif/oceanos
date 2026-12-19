@@ -22,5 +22,6 @@ k.writeConfig("icon", "ocean-apps");
 var top = new Panel;
 top.location = "top"; top.floating = true; top.lengthMode = "fit"; top.alignment = "right";
 top.height = Math.round(gridUnit * 1.8);
+top.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 top.addWidget("org.kde.plasma.systemtray");
 top.addWidget("org.kde.plasma.digitalclock");

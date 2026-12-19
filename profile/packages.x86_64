@@ -60,6 +60,7 @@ dkms
 
 # ---- Desktop: KDE Plasma on Wayland (GUESS - Hyprland is the alternative) --
 plasma-meta
+plasma5support
 sddm
 kde-gtk-config
 xdg-desktop-portal-kde

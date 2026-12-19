@@ -37,6 +37,7 @@ top.floating = true;
 top.lengthMode = "fit";
 top.alignment = "right";
 top.height = Math.round(gridUnit * 1.8);
+top.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 top.addWidget("org.kde.plasma.systemtray");
 var clock = top.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
@@ -50,3 +51,4 @@ for (var i = 0; i < allDesktops.length; i++) {
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     d.writeConfig("Image", wallpaper);
 }
+

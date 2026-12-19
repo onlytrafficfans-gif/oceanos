@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean AI Settings
+Comment=Connect the home screen chat to Claude, ChatGPT or local AI
+Exec=ocean-ai-settings
+Icon=ocean-logo
+Categories=Settings;Utility;
+Keywords=AI;Claude;ChatGPT;Ollama;key;chat;

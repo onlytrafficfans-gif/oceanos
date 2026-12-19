@@ -24,6 +24,7 @@ p.location = "bottom"; p.floating = false; p.lengthMode = "fill";
 p.hiding = "none"; p.height = Math.round(gridUnit * 2.2);
 menu(p);
 pinned(p.addWidget("org.kde.plasma.taskmanager"));
+p.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 p.addWidget("org.kde.plasma.systemtray");
 var c = p.addWidget("org.kde.plasma.digitalclock");
 c.currentConfigGroup = ["Appearance"]; c.writeConfig("showDate", "true");

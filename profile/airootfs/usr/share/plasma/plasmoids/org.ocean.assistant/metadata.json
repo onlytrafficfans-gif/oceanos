@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Ocean OS"}],
+        "Category": "Utilities",
+        "Description": "Chat with Claude, ChatGPT or local AI from the home screen",
+        "Icon": "ocean-ai-chat",
+        "Id": "org.ocean.assistant",
+        "License": "GPL-3.0-or-later",
+        "Name": "Chat",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

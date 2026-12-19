@@ -26,6 +26,7 @@ menu(top);
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget("org.kde.plasma.digitalclock");
 top.addWidget("org.kde.plasma.panelspacer");
+top.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 top.addWidget("org.kde.plasma.systemtray");
 var dock = new Panel;
 dock.location = "bottom"; dock.floating = true; dock.lengthMode = "fit"; dock.alignment = "center";

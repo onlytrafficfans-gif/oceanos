@@ -25,6 +25,7 @@ top.hiding = "none"; top.height = Math.round(gridUnit * 1.6);
 menu(top);
 top.addWidget("org.kde.plasma.appmenu");
 top.addWidget("org.kde.plasma.panelspacer");
+top.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 top.addWidget("org.kde.plasma.systemtray");
 top.addWidget("org.kde.plasma.digitalclock");
 var dock = new Panel;

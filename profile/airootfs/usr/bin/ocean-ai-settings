@@ -1,0 +1,122 @@
+#!/usr/bin/python3 -I
+"""Ocean AI settings: add your Claude or ChatGPT key, pick models, test them.
+
+Keys are saved in ~/.config/ocean-ai/keys.json, readable only by you.
+Runs as the logged-in user, never as root.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import threading
+
+sys.path.insert(0, "/usr/lib/ocean-ai")
+from oceanai import core  # noqa: E402
+
+from PyQt6.QtCore import QTimer, QUrl  # noqa: E402
+from PyQt6.QtGui import QDesktopServices, QIcon  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QApplication, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
+    QPushButton, QVBoxLayout, QWidget,
+)
+
+GET_KEY = {"claude": "https://console.anthropic.com/settings/keys",
+           "chatgpt": "https://platform.openai.com/api-keys"}
+STYLE = """
+QWidget { font-size: 10.5pt; }
+#title { font-size: 18pt; font-weight: 700; }
+#hint { color: palette(placeholder-text); }
+QGroupBox { font-weight: 600; border: 1px solid palette(mid); border-radius: 12px; margin-top: 14px; padding: 12px; }
+QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px; }
+QPushButton { border-radius: 10px; padding: 7px 16px; }
+QPushButton#primary { background: #d1a64c; color: #111; font-weight: 600; }
+"""
+
+
+class Settings(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Ocean AI settings")
+        self.setWindowIcon(QIcon.fromTheme("ocean-ai", QIcon.fromTheme("ocean-logo")))
+        try:
+            self.data = core.load_settings()
+        except core.AIError as e:
+            QMessageBox.warning(self, "Ocean AI", str(e))
+            self.data = {}
+        lay = QVBoxLayout(self)
+        t = QLabel("Ocean AI"); t.setObjectName("title"); lay.addWidget(t)
+        h = QLabel("Chat with Claude, ChatGPT or a free local AI from your home screen. "
+                   "Claude and ChatGPT need a key from your own account; the company bills that account. "
+                   "Keys are saved on this computer in a file only you can read. The AI only answers "
+                   "questions: it cannot run commands or change your computer.")
+        h.setWordWrap(True); h.setObjectName("hint"); lay.addWidget(h)
+        self.fields = {}
+        for p in core.PROVIDERS:
+            box = QGroupBox(core.NAMES[p]); form = QFormLayout(box)
+            key = None
+            if p != "local":
+                key = QLineEdit(core.key_for(p, self.data)); key.setEchoMode(QLineEdit.EchoMode.Password)
+                key.setPlaceholderText("Paste your key here")
+                get = QPushButton("Get a key"); get.clicked.connect(lambda _=0, u=GET_KEY[p]: QDesktopServices.openUrl(QUrl(u)))
+                row = QHBoxLayout(); row.addWidget(key, 1); row.addWidget(get); form.addRow("Key", row)
+            model = QLineEdit(core.model_for(p, self.data)); form.addRow("Model", model)
+            test = QPushButton("Test"); status = QLabel(""); status.setWordWrap(True)
+            test.clicked.connect(lambda _=0, p=p: self.test(p))
+            row2 = QHBoxLayout(); row2.addWidget(test); row2.addWidget(status, 1); form.addRow(row2)
+            if p == "local":
+                n = QLabel("Free and private: runs on this computer with Ollama. Download a model in AI Setup first.")
+                n.setWordWrap(True); n.setObjectName("hint"); form.addRow(n)
+            self.fields[p] = (key, model, status, test)
+            lay.addWidget(box)
+        save = QPushButton("Save"); save.setObjectName("primary"); save.clicked.connect(self.save)
+        close = QPushButton("Close"); close.clicked.connect(self.close)
+        row = QHBoxLayout(); row.addStretch(1); row.addWidget(close); row.addWidget(save); lay.addLayout(row)
+        self.resize(560, 0)
+
+    def collect(self) -> dict:
+        out = {}
+        for p, (key, model, _s, _t) in self.fields.items():
+            out[p] = {"model": model.text().strip() or core.DEFAULT_MODELS[p]}
+            if key is not None and key.text().strip():
+                out[p]["key"] = key.text().strip()
+        return out
+
+    def save(self):
+        try:
+            core.save_settings(self.collect())
+        except OSError as e:
+            QMessageBox.warning(self, "Ocean AI", f"Could not save: {e}")
+            return
+        QMessageBox.information(self, "Ocean AI", "Saved. The home screen chat uses these settings from your next question.")
+
+    def test(self, p):
+        key, model, status, btn = self.fields[p]
+        status.setText("Asking…"); btn.setEnabled(False)
+        settings, result = self.collect(), {}
+
+        def run():
+            try:
+                result["text"] = "Works: " + core.ask(p, [{"role": "user", "content": "Say hello in five words."}], settings)[:120]
+            except core.AIError as e:
+                result["text"] = str(e)
+        th = threading.Thread(target=run, daemon=True); th.start()
+        timer = QTimer(self)
+
+        def poll():
+            if not th.is_alive():
+                timer.stop(); status.setText(result.get("text", "")); btn.setEnabled(True)
+        timer.timeout.connect(poll); timer.start(200)
+
+
+def main():
+    if os.geteuid() == 0:
+        sys.exit("Ocean AI settings does not run as root. Open it as your normal user.")
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-ai-settings")
+    app.setStyleSheet(STYLE)
+    w = Settings(); w.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

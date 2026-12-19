@@ -24,5 +24,6 @@ p.hiding = "none"; p.height = Math.round(gridUnit * 4.4);
 var dash = p.addWidget("org.kde.plasma.kickerdash");
 dash.currentConfigGroup = ["General"]; dash.writeConfig("icon", "ocean-apps");
 pinned(p.addWidget("org.kde.plasma.icontasks"));
+p.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 p.addWidget("org.kde.plasma.systemtray");
 p.addWidget("org.kde.plasma.digitalclock");

@@ -25,6 +25,7 @@ top.hiding = "none"; top.height = Math.round(gridUnit * 1.6);
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget("org.kde.plasma.digitalclock");
 top.addWidget("org.kde.plasma.panelspacer");
+top.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 top.addWidget("org.kde.plasma.systemtray");
 var side = new Panel;
 side.location = "left"; side.floating = false; side.lengthMode = "fill";

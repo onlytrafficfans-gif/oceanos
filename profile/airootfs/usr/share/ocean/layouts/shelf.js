@@ -27,6 +27,7 @@ dash.currentConfigGroup = ["General"]; dash.writeConfig("icon", "ocean-apps");
 p.addWidget("org.kde.plasma.panelspacer");
 pinned(p.addWidget("org.kde.plasma.icontasks"));
 p.addWidget("org.kde.plasma.panelspacer");
+p.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 p.addWidget("org.kde.plasma.systemtray");
 var c = p.addWidget("org.kde.plasma.digitalclock");
 c.currentConfigGroup = ["Appearance"]; c.writeConfig("showDate", "false");

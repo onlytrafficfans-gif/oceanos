@@ -24,5 +24,6 @@ p.hiding = "none"; p.height = Math.round(gridUnit * 1.6);
 menu(p);
 pinned(p.addWidget("org.kde.plasma.icontasks"));
 p.addWidget("org.kde.plasma.panelspacer");
+p.addWidget("org.ocean.assistant");   // "Chat": click to talk to Claude, ChatGPT or local AI
 p.addWidget("org.kde.plasma.systemtray");
 p.addWidget("org.kde.plasma.digitalclock");

@@ -4,6 +4,27 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Chat button (Ocean AI)
+- Owner asked for AI chat on the home screen that connects to ChatGPT or Claude,
+  shown as an icon called "Chat" next to the tray. New Plasma widget
+  org.ocean.assistant ("Chat"): a Chat button left of the tray icons in the
+  default layout and all 10 Ocean Look layouts; clicking it opens a chat popup.
+  Dropped on the desktop it shows the chat box itself.
+- Answers come from Claude (Anthropic Messages API), ChatGPT (OpenAI Responses
+  API) or local Ollama, picked with buttons in the popup. Helper
+  /usr/lib/ocean/ocean-ai-ask (Python stdlib, refuses root) does the request;
+  the widget passes it base64 text only, so typed text never reaches the shell.
+  The AI gets text only: no commands, files or admin rights.
+- Ocean AI Settings (/usr/bin/ocean-ai-settings, PyQt6, refuses root): paste
+  your own Claude/OpenAI key, choose models, test. Keys are kept in
+  ~/.config/ocean-ai/keys.json (mode 600, folder 700). Defaults:
+  claude-sonnet-5-5, gpt-6-luna (model id taken from OpenAI's models page,
+  not yet tried with a real key), hermes3:8b (falls back to any downloaded model).
+- Official Claude / ChatGPT / Ollama logos for the provider buttons from
+  @lobehub/icons-static-svg (MIT) via tools/icons/make_ai_provider_icons.py.
+- plasma5support added to packages (the widget runs its helper through it).
+- tests/test_ai.py (12 checks, fake local server, no internet) added to CI.
+
 ### 2026-12-19: Older hardware
 - Older NVIDIA cards (GTX 10 / 900 / 700 series and earlier) used to get no
   graphics driver: nvidia-utils blacklists nouveau and nvidia-open only drives
