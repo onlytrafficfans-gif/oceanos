@@ -128,8 +128,12 @@ class Get(unittest.TestCase):
             used.add(key)
         self.assertEqual(used, set(apps))
         for a in apps.values():
-            self.assertIn(a["kind"], ("flatpak", "page"))
+            self.assertIn(a["kind"], ("flatpak", "page", "appimage"))
             self.assertTrue(a.get("flatpak") or a.get("url", "").startswith("https://"))
+            if a["kind"] == "appimage":
+                cmds = GET.appimage_commands(a)
+                self.assertIn("=https", cmds[1])
+                self.assertTrue(cmds[-1][-1].endswith(a["file"]))
 
     def test_installs_are_per_user_flathub(self):
         cmds = GET.install_commands({"flatpak": "com.tracktion.Waveform"})

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Antigravity
+Comment=Google's AI coding app (opens the official download page)
+Exec=ocean-get antigravity
+Icon=ocean-app-antigravity
+Categories=Development;X-Ocean-Pro;
+Terminal=false

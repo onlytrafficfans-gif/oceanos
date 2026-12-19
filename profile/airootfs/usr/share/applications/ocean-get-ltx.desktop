@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LTX Desktop
+Comment=Open-source AI video maker by Lightricks (downloads the first time you open it)
+Exec=ocean-get ltx-desktop
+Icon=ocean-app-ltx
+Categories=AudioVideo;Video;X-Ocean-AI;X-Ocean-Pro;
+Terminal=false

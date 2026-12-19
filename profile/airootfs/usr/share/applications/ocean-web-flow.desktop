@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Google Flow
+Comment=Google's AI filmmaking tool (needs a Google AI plan)
+Exec=ocean-webapp flow https://labs.google/fx/tools/flow
+Icon=ocean-app-flow
+Categories=AudioVideo;Video;X-Ocean-AI;
+Terminal=false
+StartupWMClass=ocean-ai-flow

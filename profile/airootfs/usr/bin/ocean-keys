@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Ocean Keys - keep passwords and API keys safe, and get reminded to rotate them.
+
+Secrets live in your system keyring (KDE Wallet). Copying puts a secret on the
+clipboard and clears it again after 30 seconds. Never runs as root.
+
+  ocean-keys            open the window
+  ocean-keys --check    at login: notify if any key is due for rotation
+"""
+import os
+import subprocess
+import sys
+import webbrowser
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "lib", "ocean-keys"))
+from oceankeys import core  # noqa: E402
+
+
+def check():
+    try:
+        due = core.due_items(core.load_items())
+    except core.KeysError:
+        return 0
+    if due:
+        names = ", ".join(i["name"] for i in due[:4]) + ("…" if len(due) > 4 else "")
+        subprocess.run(["notify-send", "--app-name=Ocean Keys", "--icon=ocean-keys",
+                        f"{len(due)} key{'s' if len(due) != 1 else ''} to rotate",
+                        f"{names}. Open Ocean Keys to rotate."], check=False)
+    return 0
+
+
+def gui():
+    from PyQt6.QtCore import Qt, QTimer
+    from PyQt6.QtGui import QIcon, QGuiApplication
+    from PyQt6.QtWidgets import (
+        QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel,
+        QTableWidget, QTableWidgetItem, QHeaderView, QDialog, QFormLayout,
+        QLineEdit, QComboBox, QSpinBox, QCheckBox, QMessageBox, QDialogButtonBox,
+        QAbstractItemView,
+    )
+
+    class AddDialog(QDialog):
+        def __init__(self, parent):
+            super().__init__(parent)
+            self.setWindowTitle("Add to Ocean Keys")
+            f = QFormLayout(self)
+            self.name = QLineEdit()
+            self.kind = QComboBox()
+            self.kind.addItem("API key", "apikey")
+            self.kind.addItem("Password", "password")
+            self.provider = QComboBox()
+            for k, (label, _u, _c) in core.PROVIDERS.items():
+                self.provider.addItem(label, k)
+            self.user = QLineEdit()
+            self.url = QLineEdit()
+            self.secret = QLineEdit()
+            self.secret.setEchoMode(QLineEdit.EchoMode.Password)
+            gen = QPushButton("Make a strong password")
+            gen.clicked.connect(self.make_pw)
+            self.days = QSpinBox()
+            self.days.setRange(0, 730)
+            self.days.setValue(90)
+            self.days.setSuffix(" days")
+            self.days.setSpecialValueText("Never remind me")
+            self.chat = QCheckBox("Use this key for the Chat button")
+            f.addRow("Name", self.name)
+            f.addRow("Type", self.kind)
+            f.addRow("Service", self.provider)
+            f.addRow("User name (optional)", self.user)
+            f.addRow("Website (optional)", self.url)
+            f.addRow("Secret", self.secret)
+            f.addRow("", gen)
+            f.addRow("Remind me to change it every", self.days)
+            f.addRow("", self.chat)
+            self.provider.currentIndexChanged.connect(self.update_chat)
+            self.update_chat()
+            bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
+                                  QDialogButtonBox.StandardButton.Cancel)
+            bb.accepted.connect(self.accept)
+            bb.rejected.connect(self.reject)
+            f.addRow(bb)
+
+        def update_chat(self):
+            ok = core.PROVIDERS[self.provider.currentData()][2] is not None
+            self.chat.setEnabled(ok)
+            if not ok:
+                self.chat.setChecked(False)
+
+        def make_pw(self):
+            self.kind.setCurrentIndex(1)
+            self.secret.setEchoMode(QLineEdit.EchoMode.Normal)
+            self.secret.setText(core.generate_password())
+
+    class Win(QWidget):
+        def __init__(self):
+            super().__init__()
+            self.setWindowTitle("Ocean Keys")
+            self.setWindowIcon(QIcon.fromTheme("ocean-keys"))
+            self.resize(860, 480)
+            lay = QVBoxLayout(self)
+            t = QLabel("<b style='font-size:16pt'>Ocean Keys</b><br>Passwords and API keys, "
+                       "locked in your keyring. Nothing here leaves this computer.")
+            lay.addWidget(t)
+            self.table = QTableWidget(0, 4)
+            self.table.setHorizontalHeaderLabels(["Name", "Type", "Service", "Change by"])
+            self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+            self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+            self.table.verticalHeader().setVisible(False)
+            lay.addWidget(self.table, 1)
+            row = QHBoxLayout()
+            for text, fn in (("Add", self.add), ("Copy", self.copy), ("Show", self.show_secret),
+                             ("Rotate…", self.rotate), ("Old key deleted", self.confirm_old),
+                             ("Delete", self.delete)):
+                b = QPushButton(text)
+                b.clicked.connect(fn)
+                row.addWidget(b)
+            row.addStretch(1)
+            lay.addLayout(row)
+            self.refresh()
+
+        def items(self):
+            try:
+                return core.load_items()
+            except core.KeysError as e:
+                QMessageBox.warning(self, "Ocean Keys", str(e))
+                return []
+
+        def refresh(self):
+            its = self.items()
+            self.table.setRowCount(len(its))
+            for r, it in enumerate(its):
+                vals = [it["name"], "API key" if it["kind"] == "apikey" else "Password",
+                        core.PROVIDERS.get(it["provider"], ("Other",))[0], core.status_text(it)]
+                for c, v in enumerate(vals):
+                    cell = QTableWidgetItem(v)
+                    cell.setData(Qt.ItemDataRole.UserRole, it["id"])
+                    self.table.setItem(r, c, cell)
+
+        def selected(self):
+            r = self.table.currentRow()
+            if r < 0:
+                QMessageBox.information(self, "Ocean Keys", "Pick an entry first.")
+                return None
+            return self.table.item(r, 0).data(Qt.ItemDataRole.UserRole)
+
+        def guard(self, fn):
+            try:
+                fn()
+            except core.KeysError as e:
+                QMessageBox.warning(self, "Ocean Keys", str(e))
+            self.refresh()
+
+        def add(self):
+            d = AddDialog(self)
+            if d.exec() != QDialog.DialogCode.Accepted:
+                return
+
+            def go():
+                its = core.load_items()
+                it = core.add_item(d.name.text(), d.kind.currentData(), d.secret.text(),
+                                   d.provider.currentData(), d.user.text(), d.url.text(),
+                                   d.days.value(), items=its)
+                if d.chat.isChecked():
+                    it["use_for_chat"] = True
+                    core.save_items(its)
+                    core.sync_to_chat(it, d.secret.text())
+            self.guard(go)
+
+        def copy(self):
+            iid = self.selected()
+            if not iid:
+                return
+            s = core.get_secret(iid)
+            if s is None:
+                QMessageBox.warning(self, "Ocean Keys", "The keyring is locked or the secret is missing.")
+                return
+            cb = QGuiApplication.clipboard()
+            cb.setText(s)
+            QTimer.singleShot(30000, lambda: cb.text() == s and cb.clear())
+
+        def show_secret(self):
+            iid = self.selected()
+            if iid:
+                s = core.get_secret(iid)
+                QMessageBox.information(self, "Ocean Keys", s if s is not None else
+                                        "The keyring is locked or the secret is missing.")
+
+        def rotate(self):
+            iid = self.selected()
+            if not iid:
+                return
+            its = self.items()
+            it = core.find(its, iid)
+            label, page, _c = core.PROVIDERS.get(it["provider"], core.PROVIDERS["other"])
+            if page:
+                webbrowser.open(page)
+            dlg = QDialog(self)
+            dlg.setWindowTitle(f"Rotate {it['name']}")
+            f = QFormLayout(dlg)
+            f.addRow(QLabel(
+                (f"{label}'s key page is opening. Create a new key there, then paste it here."
+                 if page else "Make a new secret, then paste it here.")
+                + "\nThe old one is kept until you confirm you deleted it at the service."))
+            new = QLineEdit()
+            new.setEchoMode(QLineEdit.EchoMode.Password)
+            if it["kind"] == "password":
+                gen = QPushButton("Make a strong password")
+                gen.clicked.connect(lambda: (new.setEchoMode(QLineEdit.EchoMode.Normal),
+                                             new.setText(core.generate_password())))
+                f.addRow("", gen)
+            f.addRow("New secret", new)
+            bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
+                                  QDialogButtonBox.StandardButton.Cancel)
+            bb.accepted.connect(dlg.accept)
+            bb.rejected.connect(dlg.reject)
+            f.addRow(bb)
+            if dlg.exec() == QDialog.DialogCode.Accepted:
+                self.guard(lambda: core.rotate(iid, new.text()))
+
+        def confirm_old(self):
+            iid = self.selected()
+            if iid:
+                self.guard(lambda: core.confirm_old_deleted(iid))
+
+        def delete(self):
+            iid = self.selected()
+            if iid and QMessageBox.question(
+                    self, "Ocean Keys", "Delete this entry and its secret from the keyring? "
+                    "This can't be undone.") == QMessageBox.StandardButton.Yes:
+                self.guard(lambda: core.delete_item(iid))
+
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-keys")
+    w = Win()
+    w.show()
+    return app.exec()
+
+
+def main():
+    if os.geteuid() == 0:
+        print("Ocean Keys runs as your normal user, not root.", file=sys.stderr)
+        return 1
+    if "--check" in sys.argv:
+        return check()
+    return gui()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

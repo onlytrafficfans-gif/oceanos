@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kimi
+Comment=Kimi AI assistant by Moonshot (sign in with your own account)
+Exec=ocean-webapp kimi https://www.kimi.com
+Icon=ocean-app-kimi
+Categories=X-Ocean-AI;Network;
+Terminal=false
+StartupWMClass=ocean-ai-kimi

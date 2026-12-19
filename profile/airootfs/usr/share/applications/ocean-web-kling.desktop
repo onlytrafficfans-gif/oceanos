@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kling
+Comment=Kling AI video and image generator (your own Kling account)
+Exec=ocean-webapp kling https://app.klingai.com
+Icon=ocean-app-kling
+Categories=AudioVideo;Video;X-Ocean-AI;
+Terminal=false
+StartupWMClass=ocean-ai-kling

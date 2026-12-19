@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Figma
+Comment=Figma design in its own window (Figma has no Linux app, so this is the web version)
+Exec=ocean-webapp figma https://www.figma.com/files
+Icon=ocean-app-figma
+Categories=Graphics;Development;
+Terminal=false
+StartupWMClass=ocean-ai-figma

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Keys (rotation reminder)
+Exec=ocean-keys --check
+Icon=ocean-keys
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Suno
+Comment=Make songs with AI (your own Suno account)
+Exec=ocean-webapp suno https://suno.com
+Icon=ocean-app-suno
+Categories=AudioVideo;Audio;X-Ocean-AI;
+Terminal=false
+StartupWMClass=ocean-ai-suno

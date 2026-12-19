@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Developer Mode
+Comment=Docker, SSH, Git, SSH keys, developer tools and PATH in one place
+Exec=ocean-developer
+Icon=ocean-devmode
+Categories=Settings;Development;
+Keywords=developer;docker;ssh;git;path;sdk;
+Terminal=false

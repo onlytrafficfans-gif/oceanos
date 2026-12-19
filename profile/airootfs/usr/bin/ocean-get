@@ -40,6 +40,21 @@ def install_commands(app):
     ]
 
 
+def appimage_path(app):
+    return os.path.join(os.path.expanduser("~/Applications"), app["file"])
+
+
+def appimage_commands(app):
+    """Download an AppImage from the maker's official release into ~/Applications."""
+    dest = appimage_path(app)
+    return [
+        ["mkdir", "-p", os.path.dirname(dest)],
+        ["curl", "-fL", "--proto", "=https", "-o", dest + ".part", app["url"]],
+        ["mv", dest + ".part", dest],
+        ["chmod", "+x", dest],
+    ]
+
+
 def ask(question):
     """Yes/no dialog. Returns False if no dialog tool is available."""
     if not shutil.which("kdialog"):
@@ -90,6 +105,19 @@ def main(argv):
         tell(f"{app['name']}\n\n{app['note']}")
         subprocess.Popen(["xdg-open", app["url"]])
         return 0
+
+    if app["kind"] == "appimage":
+        dest = appimage_path(app)
+        if not os.path.exists(dest):
+            if not ask(f"{app['name']} isn't on this computer yet.\n\n{app['note']}\n\n"
+                       "Download it now from the maker's official release page? "
+                       "It is saved in your Applications folder."):
+                return 0
+            if run_in_terminal(appimage_commands(app)) != 0 or not os.path.exists(dest):
+                tell(f"{app['name']} could not be downloaded. Check your internet "
+                     "connection and try again.", error=True)
+                return 1
+        os.execv(dest, [dest])
 
     fid = app["flatpak"]
     if not flatpak_installed(fid):

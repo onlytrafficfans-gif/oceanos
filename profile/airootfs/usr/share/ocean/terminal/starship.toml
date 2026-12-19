@@ -1,0 +1,55 @@
+# Ocean prompt (Starship). Copy to ~/.config/starship.toml to make your own.
+format = """
+[](#14b8a6)$os$username[](bg:#0e7490 fg:#14b8a6)$directory[](fg:#0e7490 bg:#164e63)$git_branch$git_status[](fg:#164e63 bg:#0b2530)$python$nodejs$rust$golang$docker_context[](fg:#0b2530)$cmd_duration
+$character"""
+add_newline = true
+
+[os]
+disabled = false
+style = "bg:#14b8a6 fg:#071a22"
+[os.symbols]
+Arch = " "
+
+[username]
+show_always = true
+style_user = "bg:#14b8a6 fg:#071a22 bold"
+format = "[$user ]($style)"
+
+[directory]
+style = "bg:#0e7490 fg:#f8fafc"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:#164e63 fg:#e8c08c"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:#164e63 fg:#e8c08c"
+format = "[$all_status$ahead_behind ]($style)"
+
+[python]
+style = "bg:#0b2530 fg:#7dd3fc"
+format = "[ $symbol($version) ]($style)"
+[nodejs]
+style = "bg:#0b2530 fg:#6ee7b7"
+format = "[ $symbol($version) ]($style)"
+[rust]
+style = "bg:#0b2530 fg:#fca5a5"
+format = "[ $symbol($version) ]($style)"
+[golang]
+style = "bg:#0b2530 fg:#5eead4"
+format = "[ $symbol($version) ]($style)"
+[docker_context]
+style = "bg:#0b2530 fg:#38bdf8"
+format = "[ $symbol$context ]($style)"
+
+[cmd_duration]
+min_time = 2000
+format = " [took $duration](#e8c08c)"
+
+[character]
+success_symbol = "[❯](bold #14b8a6)"
+error_symbol = "[❯](bold #f87171)"

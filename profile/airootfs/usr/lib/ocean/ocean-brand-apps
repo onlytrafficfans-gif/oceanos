@@ -4,15 +4,16 @@
 # Runs at ISO build and again after each update of these packages (pacman hook),
 # because an update puts the original .desktop file back.
 dir=/usr/share/applications
-while IFS='|' read -r file name; do
+while IFS='|' read -r file name icon; do
     [ -n "$file" ] || continue
     f="$dir/$file"
     [ -f "$f" ] || continue
     # Replace the English name and drop translated names inside [Desktop Entry]
     # only (the "Name" of right-click actions stays as it is).
-    awk -v n="$name" '
+    awk -v n="$name" -v ic="$icon" '
         /^\[/ { inmain = ($0 == "[Desktop Entry]") }
         inmain && /^Name=/ { print "Name=" n; next }
+        inmain && ic != "" && /^Icon=/ { print "Icon=" ic; next }
         inmain && /^Name\[/ { next }
         { print }
     ' "$f" > "$f.ocean" && mv -f "$f.ocean" "$f"
@@ -20,7 +21,8 @@ done <<'MAP'
 org.kde.dolphin.desktop|Ocean Files
 systemsettings.desktop|Ocean Settings
 org.kde.discover.desktop|Ocean Store
-org.kde.konsole.desktop|Ocean Terminal
+com.mitchellh.ghostty.desktop|Ocean Terminal|ocean-terminal
+org.kde.ark.desktop|Ocean Archive
 org.kde.kdeconnect.app.desktop|Ocean Connect
 org.kde.spectacle.desktop|Ocean Screenshot
 org.kde.kate.desktop|Ocean Text Editor

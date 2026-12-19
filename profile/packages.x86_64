@@ -199,8 +199,26 @@ python-pip
 chromium
 kdialog
 python-pyqt6
+libsecret
 
-# ---- Developer tools (Docker is installed but off until you turn it on) ---
+# ---- Ocean Terminal: Ghostty + zsh, tricked out ------------------------------
+ghostty
+starship
+zsh-autosuggestions
+zsh-syntax-highlighting
+zsh-completions
+fzf
+zoxide
+eza
+bat
+fd
+ripgrep
+btop
+fastfetch
+tmux
+
+# ---- Developer tools (Docker and SSH are installed but off until you turn them on in Developer Mode)
+openssh
 code
 docker
 docker-compose
@@ -208,7 +226,9 @@ docker-buildx
 github-cli
 android-tools
 
-# ---- Disk tools: partitions, bootable USBs, cleaning ------------------------
+# ---- Disk tools: partitions, bootable USBs, cleaning, RAR/7z archives ------
+unrar
+7zip
 gparted
 impression
 bleachbit
@@ -229,6 +249,8 @@ librecad
 
 # ---- Connect: phone and other computers -----------------------------------
 kdeconnect
+remmina
+freerdp
 deskflow
 krdp
 

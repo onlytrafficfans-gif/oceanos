@@ -1,0 +1,2 @@
+# Ocean Terminal: load the Ocean defaults, then add your own settings below.
+config-file = /usr/share/ocean/terminal/ghostty.conf

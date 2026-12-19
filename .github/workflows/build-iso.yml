@@ -46,6 +46,8 @@ jobs:
         run: python3 tests/test_update.py
       - name: Welcome and Ocean Get checks
         run: python3 tests/test_welcome.py
+      - name: Developer Mode, Ocean Keys and Terminal checks
+        run: python3 tests/test_devkeys.py
 
   build:
     needs: checks

@@ -1,0 +1,116 @@
+#!/usr/bin/python3 -I
+"""Ocean Developer Mode privileged helper. Runs as root via pkexec (polkit
+action org.oceanos.dev.manage). It can ONLY do these things:
+
+  docker on|off        start Docker now and at boot / stop and disable it
+  docker-group on|off  add / remove the person who asked to the 'docker' group
+  ssh on|off           start the SSH server and open it in the firewall / undo
+  watches on|off       raise / reset the file-watch limit (for big code projects)
+  install <names...>   install developer packages from a fixed list (pacman)
+
+The user is taken from PKEXEC_UID, never from an argument. It never disables
+the firewall, AppArmor or any other protection, and never reboots.
+"""
+import os
+import pwd
+import subprocess
+import sys
+
+TEST = os.environ.get("OCEAN_DEV_TEST") == "1" and os.geteuid() != 0
+RUN_LOG = os.environ.get("OCEAN_DEV_LOG") if TEST else None
+SYSCTL_FILE = os.environ.get("OCEAN_DEV_SYSCTL", "/tmp/90-ocean-dev.conf") if TEST \
+    else "/etc/sysctl.d/90-ocean-dev.conf"
+
+# name shown in the app -> pacman packages (all from Arch's official repos)
+TOOLCHAINS = {
+    "rust": ["rustup"], "go": ["go"], "java": ["jdk-openjdk", "maven", "gradle"],
+    "dotnet": ["dotnet-sdk"], "php": ["php", "composer"], "ruby": ["ruby"],
+    "deno": ["deno"], "pnpm": ["pnpm"], "yarn": ["yarn"],
+    "cpp": ["cmake", "clang", "gdb", "meson", "ninja"],
+    "python-tools": ["python-pipx", "uv", "python-virtualenv"],
+    "podman": ["podman", "distrobox"], "kubectl": ["kubectl", "helm"],
+    "sqlite": ["sqlite", "sqlitebrowser"], "postgres": ["postgresql"],
+    "redis": ["valkey"], "httpie": ["httpie"], "lazygit": ["lazygit"],
+    "neovim": ["neovim"], "act": ["act"], "terraform": ["opentofu"],
+}
+
+
+def die(msg, code=2):
+    print(f"ocean-dev-helper: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def run(cmd):
+    if TEST:
+        with open(RUN_LOG, "a") as f:
+            f.write(" ".join(cmd) + "\n")
+        return 0
+    r = subprocess.run(cmd)
+    if r.returncode != 0:
+        die(f"'{' '.join(cmd)}' failed (code {r.returncode})", 1)
+    return 0
+
+
+def asking_user():
+    uid = os.environ.get("PKEXEC_UID")
+    if not uid or not uid.isdigit() or int(uid) == 0:
+        die("must be started through pkexec by a normal user")
+    try:
+        return pwd.getpwuid(int(uid)).pw_name
+    except KeyError:
+        die("unknown user")
+
+
+def onoff(v):
+    if v not in ("on", "off"):
+        die("expected on or off")
+    return v == "on"
+
+
+def main(argv):
+    if len(argv) < 2:
+        die(__doc__.strip())
+    cmd, args = argv[1], argv[2:]
+    if cmd == "docker":
+        on = onoff(args[0] if args else "")
+        run(["systemctl", "enable" if on else "disable", "--now", "docker.socket"])
+        if not on:
+            run(["systemctl", "disable", "--now", "docker.service"])
+    elif cmd == "docker-group":
+        on = onoff(args[0] if args else "")
+        user = asking_user()
+        run(["gpasswd", "-a" if on else "-d", user, "docker"])
+    elif cmd == "ssh":
+        on = onoff(args[0] if args else "")
+        run(["systemctl", "enable" if on else "disable", "--now", "sshd.service"])
+        run(["firewall-cmd", "--permanent", "--zone=public",
+             "--add-service=ssh" if on else "--remove-service=ssh"])
+        run(["firewall-cmd", "--reload"])
+    elif cmd == "watches":
+        on = onoff(args[0] if args else "")
+        if on:
+            with open(SYSCTL_FILE, "w") as f:
+                f.write("# Ocean Developer Mode: more file watches for big code projects\n"
+                        "fs.inotify.max_user_watches = 524288\n"
+                        "fs.inotify.max_user_instances = 1024\n")
+        elif os.path.exists(SYSCTL_FILE):
+            os.remove(SYSCTL_FILE)
+        run(["sysctl", "--system"])
+    elif cmd == "install":
+        if not args:
+            die("nothing to install")
+        pkgs = []
+        for a in args:
+            if a not in TOOLCHAINS:
+                die(f"'{a}' is not on the Developer Mode list")
+            pkgs += TOOLCHAINS[a]
+        run(["pacman", "-S", "--needed", "--noconfirm"] + pkgs)
+    else:
+        die(f"unknown command '{cmd}'")
+    return 0
+
+
+if __name__ == "__main__":
+    if os.geteuid() != 0 and not TEST:
+        die("run through pkexec", 1)
+    sys.exit(main(sys.argv))

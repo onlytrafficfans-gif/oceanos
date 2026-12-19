@@ -2,6 +2,16 @@
 
 All notable engineering changes to the Ocean OS build profile.
 
+## Developer Mode, Ocean Keys, Ocean Terminal, more apps (OCN-042 to OCN-045)
+- Developer Mode app with a polkit helper (`org.oceanos.dev.manage`, password each time). The helper can only: switch Docker, the docker group (for the person asking, taken from PKEXEC_UID) or SSH (with its firewall rule) on and off; raise the file-watch limit; and install toolchains from a fixed list. Things that need no password: Git identity, SSH key, developer folders on PATH (environment.d), versions, and listening ports.
+- Ocean Keys: secrets are stored in the keyring through secret-tool, and the list holds no secrets (file mode 600). Rotation reminder at login; the old key is kept until you confirm; a link to Chat keeps the Claude/OpenAI key in step.
+- Ocean Terminal is now Ghostty (Ocean theme, blur, splits, drop-down) with a zsh setup (suggestions, syntax highlighting, fzf, zoxide, eza, bat, Starship, fastfetch). It is the default KDE terminal. Konsole keeps its own name; Ark is renamed Ocean Archive.
+- Packages: ghostty, starship, zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, fzf, zoxide, eza, bat, fd, ripgrep, btop, fastfetch, tmux, openssh (off), remmina, freerdp, unrar, 7zip, libsecret.
+- Web apps: Kimi, Suno, Google Flow, Kling, Figma, Ocean App Builder (Bolt).
+- Ocean Get: Zoom and RustDesk (Flathub), LTX Desktop (official AppImage into ~/Applications), Antigravity and FL Studio (information and download pages).
+- Ocean Welcome: Kimi added to the AI choices.
+- Tests: tests/test_devkeys.py (18). The Developer Mode and Ocean Keys windows were drawn offscreen.
+
 ## Ocean Welcome and new apps (OCN-040, OCN-041)
 - Added Ocean Welcome (`ocean-welcome`), shown once at first login (not on the live USB). It asks six questions: who you are, what you make, which AI you use (with an 18+ opt-in that is off by default), whether to pair your phone, your look, and Core or Pro. Answers go to `~/.config/ocean/welcome.json` with your top apps and section order for the menu.
 - Pro and 18+ launchers are tagged `X-Ocean-Pro` / `X-Ocean-Adult` and shown or hidden per user via copies in `~/.local/share/applications`, marked `X-Ocean-Welcome-Override`. Copies made by anyone else are never changed.

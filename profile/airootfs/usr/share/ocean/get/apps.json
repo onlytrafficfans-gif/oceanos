@@ -36,6 +36,37 @@
       "kind": "page",
       "url": "https://www.ventoy.net/en/download.html",
       "note": "Ventoy is not in Arch's official software, so it isn't preinstalled. For a simple bootable USB, Impression (already installed) does the job. For a USB that holds many ISOs, download Ventoy from its site."
+    },
+    "zoom": {
+      "name": "Zoom",
+      "kind": "flatpak",
+      "flatpak": "us.zoom.Zoom",
+      "note": "Zoom's own Linux app, packaged on Flathub. Screen sharing on Wayland asks which screen or window to share."
+    },
+    "rustdesk": {
+      "name": "RustDesk",
+      "kind": "flatpak",
+      "flatpak": "com.rustdesk.RustDesk",
+      "note": "Open-source remote desktop that works across Windows, Mac, Linux and phones. For Windows Remote Desktop (RDP) connections, use Remmina, which is already installed."
+    },
+    "ltx-desktop": {
+      "name": "LTX Desktop",
+      "kind": "appimage",
+      "url": "https://github.com/Lightricks/LTX-Desktop/releases/latest/download/LTX-Desktop-x86_64.AppImage",
+      "file": "LTX-Desktop-x86_64.AppImage",
+      "note": "Open-source (Apache-2.0) AI video app by Lightricks. Making videos on this computer needs an NVIDIA card with 24 GB or more of video memory and 32 GB of RAM; on other computers it uses Lightricks' paid online service. The AI models download separately and can be very large."
+    },
+    "antigravity": {
+      "name": "Antigravity",
+      "kind": "page",
+      "url": "https://antigravity.google/download?os=linux",
+      "note": "Google ships Antigravity as its own download for Linux, not as Arch software, so it isn't preinstalled. Ocean will open Google's download page."
+    },
+    "fl-studio": {
+      "name": "FL Studio",
+      "kind": "page",
+      "url": "https://www.image-line.com/fl-studio-download/",
+      "note": "FL Studio is not open source and has no Linux version. You can try the Windows version with Ocean Helper (Wine): download the Windows installer and open it. Many people run it this way, but some plugins and audio setups may not work. LMMS (already installed) is a free, open-source app in the same style."
     }
   }
 }

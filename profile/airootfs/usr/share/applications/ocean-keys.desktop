@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Keys
+Comment=Store passwords and API keys safely and get reminded to rotate them
+Exec=ocean-keys
+Icon=ocean-keys
+Categories=Utility;Security;Development;
+Terminal=false

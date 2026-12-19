@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Zoom
+Comment=Video meetings (downloads the first time you open it)
+Exec=ocean-get zoom
+Icon=ocean-app-zoom
+Categories=Network;VideoConference;
+Terminal=false

@@ -35,7 +35,7 @@ APPS = {
     "claude": ["ocean-ai-claude"], "chatgpt": ["ocean-ai-chatgpt"],
     "gemini": ["ocean-ai-gemini"], "grok": ["ocean-ai-grok"], "manus": ["ocean-ai-manus"],
     "muse": ["ocean-ai-muse"], "metaai": ["ocean-ai-metaai"],
-    "perplexity": ["ocean-ai-perplexity"], "perchance": ["ocean-ai-perchance"],
+    "perplexity": ["ocean-ai-perplexity"], "kimi": ["ocean-ai-kimi"], "perchance": ["ocean-ai-perchance"],
 }
 
 # (key, label, menu section, apps) - same six roles as the preview.
@@ -58,7 +58,7 @@ MAKES = [
 ]
 AIS = [("claude", "Claude"), ("chatgpt", "ChatGPT"), ("gemini", "Gemini"),
        ("grok", "Grok"), ("perplexity", "Perplexity"), ("manus", "Manus"),
-       ("muse", "Muse"), ("metaai", "Meta AI")]
+       ("muse", "Muse"), ("metaai", "Meta AI"), ("kimi", "Kimi")]
 SECTIONS = ["ai", "create", "audio", "work", "dev", "play", "sys"]
 MAX_PINS = 12
 

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FL Studio
+Comment=FL Studio is Windows/Mac only: this explains how to try it with Ocean Helper
+Exec=ocean-get fl-studio
+Icon=ocean-app-flstudio
+Categories=AudioVideo;Audio;
+Terminal=false

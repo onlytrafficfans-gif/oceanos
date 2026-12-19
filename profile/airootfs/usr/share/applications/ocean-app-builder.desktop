@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean App Builder
+Comment=Describe an app and get it built. Runs on Bolt (bolt.new) with your own Bolt account
+Exec=ocean-webapp appbuilder https://bolt.new
+Icon=ocean-app-appbuilder
+Categories=Development;X-Ocean-AI;X-Ocean-Pro;
+Terminal=false
+StartupWMClass=ocean-ai-appbuilder

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RustDesk
+Comment=Remote control another computer, or let someone help you (downloads the first time you open it)
+Exec=ocean-get rustdesk
+Icon=ocean-app-rustdesk
+Categories=Network;RemoteAccess;
+Terminal=false

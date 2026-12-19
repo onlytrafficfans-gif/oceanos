@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Ocean Developer Mode - one place for the settings developers need.
+
+Turning Developer Mode on only shows these settings; every switch below does
+one real thing and can be turned back off. Switches marked with a lock ask for
+your password (through polkit) and run a small helper that can only do those
+exact things. The window itself never runs as root.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HELPER = "/usr/lib/ocean/ocean-dev-helper"
+HOME = Path.home()
+STATE = HOME / ".config" / "ocean" / "developer.json"
+PATH_ENV = HOME / ".config" / "environment.d" / "90-ocean-dev.conf"
+DEV_DIRS = ["$HOME/.local/bin", "$HOME/.cargo/bin", "$HOME/go/bin", "$HOME/.npm-global/bin",
+            "$HOME/.bun/bin", "$HOME/.deno/bin"]
+TOOLS = [  # (helper name, label)
+    ("rust", "Rust (rustup)"), ("go", "Go"), ("java", "Java (OpenJDK, Maven, Gradle)"),
+    ("dotnet", ".NET SDK"), ("php", "PHP + Composer"), ("ruby", "Ruby"), ("deno", "Deno"),
+    ("pnpm", "pnpm"), ("yarn", "Yarn"), ("cpp", "C/C++ (CMake, Clang, GDB, Meson, Ninja)"),
+    ("python-tools", "Python tools (pipx, uv, virtualenv)"), ("podman", "Podman + Distrobox"),
+    ("kubectl", "Kubernetes (kubectl, Helm)"), ("sqlite", "SQLite + DB Browser"),
+    ("postgres", "PostgreSQL"), ("redis", "Valkey (Redis-compatible)"), ("httpie", "HTTPie"),
+    ("lazygit", "lazygit"), ("neovim", "Neovim"), ("act", "act (run GitHub Actions locally)"),
+    ("terraform", "OpenTofu (Terraform-compatible)"),
+]
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+# ------------------------------------------------------------- logic (tested)
+def sh(cmd, timeout=15):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return 127, ""
+
+
+def helper_cmd(*args):
+    return ["pkexec", HELPER, *args]
+
+
+def service_on(unit):
+    return sh(["systemctl", "is-enabled", unit])[1] == "enabled"
+
+
+def in_docker_group(user=None):
+    user = user or os.environ.get("USER", "")
+    code, out = sh(["getent", "group", "docker"])
+    return code == 0 and user in out.split(":")[-1].split(",")
+
+
+def watches_on():
+    return Path("/etc/sysctl.d/90-ocean-dev.conf").exists()
+
+
+def path_env_text():
+    return ("# Ocean Developer Mode: developer tool folders on your PATH\n"
+            "PATH=" + ":".join(DEV_DIRS) + ":$PATH\n"
+            "NPM_CONFIG_PREFIX=$HOME/.npm-global\n")
+
+
+def set_dev_path(on, path=PATH_ENV):
+    path = Path(path)
+    if on:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(path_env_text())
+    elif path.exists():
+        path.unlink()
+
+
+def git_identity_cmds(name, email):
+    name, email = name.strip(), email.strip()
+    if not name:
+        raise ValueError("Type your name.")
+    if not EMAIL.match(email):
+        raise ValueError("That email address doesn't look right.")
+    return [["git", "config", "--global", "user.name", name],
+            ["git", "config", "--global", "user.email", email],
+            ["git", "config", "--global", "init.defaultBranch", "main"]]
+
+
+def parse_ports(ss_output):
+    """'ss -tlnH' lines -> sorted unique [(port, address)]."""
+    out = set()
+    for line in ss_output.splitlines():
+        parts = line.split()
+        if len(parts) >= 4:
+            addr, _, port = parts[3].rpartition(":")
+            if port.isdigit():
+                out.add((int(port), addr.strip("[]") or "*"))
+    return sorted(out)
+
+
+def load_state():
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {"enabled": False}
+
+
+def save_state(s):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(s, indent=2))
+
+
+# ------------------------------------------------------------- window
+def gui():
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QIcon, QGuiApplication
+    from PyQt6.QtWidgets import (
+        QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
+        QPushButton, QGroupBox, QGridLayout, QLineEdit, QMessageBox, QScrollArea,
+        QFormLayout, QPlainTextEdit,
+    )
+
+    def terminal(cmd):
+        script = " ".join("'" + c.replace("'", "'\\''") + "'" for c in cmd)
+        script += '; echo; read -p "Press Enter to close." _'
+        term = "ghostty" if shutil.which("ghostty") else "konsole"
+        subprocess.Popen([term, "-e", "bash", "-c", script])
+
+    class Win(QWidget):
+        def __init__(self):
+            super().__init__()
+            self.state = load_state()
+            self.setWindowTitle("Developer Mode")
+            self.setWindowIcon(QIcon.fromTheme("ocean-devmode"))
+            self.resize(820, 720)
+            outer = QVBoxLayout(self)
+            head = QHBoxLayout()
+            t = QLabel("<b style='font-size:18pt'>Developer Mode</b><br>"
+                       "Settings and tools for building apps. Firewall and AppArmor stay on.")
+            head.addWidget(t, 1)
+            self.master = QCheckBox("On")
+            self.master.setChecked(self.state.get("enabled", False))
+            self.master.toggled.connect(self.toggle_master)
+            head.addWidget(self.master)
+            outer.addLayout(head)
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            self.body = QWidget()
+            scroll.setWidget(self.body)
+            outer.addWidget(scroll, 1)
+            lay = QVBoxLayout(self.body)
+
+            # --- system switches (password)
+            g = QGroupBox("System (asks for your password)")
+            gl = QVBoxLayout(g)
+            self.sw = {}
+            for key, label, warn in (
+                ("docker", "Docker: start containers now and at every start-up", None),
+                ("docker-group", "Use Docker without sudo (adds you to the docker group)",
+                 "Anyone in the docker group can get full admin rights on this computer. "
+                 "Only turn this on if you are the only person using it. Log out and in after."),
+                ("ssh", "SSH server: let other computers log in to this one (opens port 22)",
+                 "Other computers on your network will be able to try to log in. Use a strong password or SSH keys."),
+                ("watches", "More file watches (stops 'too many files' errors in VS Code, Vite, webpack)", None),
+            ):
+                cb = QCheckBox("🔒 " + label)
+                cb.setChecked(self.current(key))
+                cb.toggled.connect(lambda on, k=key, w=warn, c=cb: self.flip(k, on, w, c))
+                gl.addWidget(cb)
+                self.sw[key] = cb
+            lay.addWidget(g)
+
+            # --- toolchains
+            g = QGroupBox("Install developer tools (asks for your password)")
+            grid = QGridLayout(g)
+            self.tool_boxes = {}
+            for i, (k, label) in enumerate(TOOLS):
+                cb = QCheckBox(label)
+                grid.addWidget(cb, i // 2, i % 2)
+                self.tool_boxes[k] = cb
+            b = QPushButton("Install selected")
+            b.clicked.connect(self.install)
+            grid.addWidget(b, len(TOOLS) // 2 + 1, 0)
+            lay.addWidget(g)
+
+            # --- personal setup
+            g = QGroupBox("Your setup (no password needed)")
+            f = QFormLayout(g)
+            self.gname = QLineEdit(sh(["git", "config", "--global", "user.name"])[1])
+            self.gmail = QLineEdit(sh(["git", "config", "--global", "user.email"])[1])
+            save = QPushButton("Save Git name and email")
+            save.clicked.connect(self.save_git)
+            f.addRow("Git name", self.gname)
+            f.addRow("Git email", self.gmail)
+            f.addRow("", save)
+            keyrow = QHBoxLayout()
+            for text, fn in (("Make an SSH key", self.make_key),
+                             ("Copy my public key", self.copy_key),
+                             ("Add it to GitHub", lambda: subprocess.Popen(
+                                 ["xdg-open", "https://github.com/settings/ssh/new"]))):
+                bb = QPushButton(text)
+                bb.clicked.connect(fn)
+                keyrow.addWidget(bb)
+            f.addRow("SSH", keyrow)
+            self.path_cb = QCheckBox("Put developer tool folders on my PATH (~/.local/bin, "
+                                     "~/.cargo/bin, ~/go/bin, npm globals without sudo)")
+            self.path_cb.setChecked(PATH_ENV.exists())
+            self.path_cb.toggled.connect(self.toggle_path)
+            f.addRow("", self.path_cb)
+            lay.addWidget(g)
+
+            # --- info
+            g = QGroupBox("What's running")
+            v = QVBoxLayout(g)
+            self.info = QPlainTextEdit()
+            self.info.setReadOnly(True)
+            self.info.setMinimumHeight(140)
+            refresh = QPushButton("Refresh")
+            refresh.clicked.connect(self.fill_info)
+            v.addWidget(self.info)
+            v.addWidget(refresh, 0, Qt.AlignmentFlag.AlignLeft)
+            lay.addWidget(g)
+            lay.addStretch(1)
+            self.fill_info()
+            self.body.setEnabled(self.master.isChecked())
+
+        def current(self, key):
+            return {"docker": lambda: service_on("docker.socket"),
+                    "docker-group": in_docker_group,
+                    "ssh": lambda: service_on("sshd.service"),
+                    "watches": watches_on}[key]()
+
+        def toggle_master(self, on):
+            self.state["enabled"] = on
+            save_state(self.state)
+            self.body.setEnabled(on)
+
+        def flip(self, key, on, warn, cb):
+            if on and warn and QMessageBox.question(self, "Developer Mode", warn + "\n\nTurn it on?") \
+                    != QMessageBox.StandardButton.Yes:
+                cb.blockSignals(True); cb.setChecked(False); cb.blockSignals(False)
+                return
+            code, _ = sh(helper_cmd(key, "on" if on else "off"), timeout=180)
+            if code != 0:
+                QMessageBox.warning(self, "Developer Mode",
+                                    "That didn't change (password cancelled or the command failed).")
+            cb.blockSignals(True); cb.setChecked(self.current(key)); cb.blockSignals(False)
+            self.fill_info()
+
+        def install(self):
+            picked = [k for k, cb in self.tool_boxes.items() if cb.isChecked()]
+            if picked:
+                terminal(helper_cmd("install", *picked))
+
+        def save_git(self):
+            try:
+                cmds = git_identity_cmds(self.gname.text(), self.gmail.text())
+            except ValueError as e:
+                QMessageBox.warning(self, "Developer Mode", str(e))
+                return
+            for c in cmds:
+                sh(c)
+            QMessageBox.information(self, "Developer Mode", "Saved.")
+
+        def make_key(self):
+            key = HOME / ".ssh" / "id_ed25519"
+            if key.exists():
+                QMessageBox.information(self, "Developer Mode", "You already have an SSH key.")
+                return
+            email = self.gmail.text().strip() or "ocean"
+            terminal(["ssh-keygen", "-t", "ed25519", "-C", email, "-f", str(key)])
+
+        def copy_key(self):
+            pub = HOME / ".ssh" / "id_ed25519.pub"
+            if not pub.exists():
+                QMessageBox.information(self, "Developer Mode", "Make an SSH key first.")
+                return
+            QGuiApplication.clipboard().setText(pub.read_text().strip())
+
+        def toggle_path(self, on):
+            set_dev_path(on)
+            QMessageBox.information(self, "Developer Mode", "Log out and back in for this to apply.")
+
+        def fill_info(self):
+            lines = []
+            for name, cmd in (("Git", ["git", "--version"]), ("Node", ["node", "--version"]),
+                              ("Python", ["python3", "--version"]), ("Docker", ["docker", "--version"]),
+                              ("Ollama", ["ollama", "--version"])):
+                code, out = sh(cmd)
+                lines.append(f"{name:8} {out.splitlines()[0] if code == 0 and out else 'not installed'}")
+            ports = parse_ports(sh(["ss", "-tlnH"])[1])
+            lines.append("")
+            lines.append("Listening ports: " + (", ".join(f"{p} ({a})" for p, a in ports) or "none"))
+            self.info.setPlainText("\n".join(lines))
+
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-developer")
+    w = Win()
+    w.show()
+    return app.exec()
+
+
+def main():
+    if os.geteuid() == 0:
+        print("Developer Mode runs as your normal user, not root.", file=sys.stderr)
+        return 1
+    return gui()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
