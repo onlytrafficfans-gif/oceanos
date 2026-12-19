@@ -46,5 +46,5 @@ Test words: PASS, UNTESTED, HARDWARE DEPENDENT, N/A.
 | OCN-030 | Hardware compatibility testing | P1 | 018 | BLOCKED | HARDWARE DEPENDENT | - | Needs real machines |
 | OCN-031 | Final audit and release checklist | P0 | all | NOT STARTED | - | - | No release without explicit approval |
 | OCN-033 | Ocean icon themes: owner's 19 3D icons on top of Colloid (GPL-3.0, pinned, gold folders) | P2 | - | IMPLEMENTED | PASS (10 checks incl. theme lookup at 16-256 px) | tools/icons/, tests/test_icons.py | Not yet seen in Plasma; icons without a 3D version use Colloid |
-| OCN-034 | Clean desktop: no desktop icons, dock = tilted 3D Apps button + open apps, see-through shadowless panel style | P2 | - | IMPLEMENTED | PASS (5 static checks) | tests/test_desktop.py, desktoptheme/ocean-*, layouts | Not yet seen in Plasma; tray/clock text sits straight on the wallpaper |
+| OCN-034 | Clean desktop: no desktop icons, bottom-left dock = tilted 3D Apps button + open apps, see-through shadowless panel style | P2 | - | IMPLEMENTED | PASS (5 static checks) | tests/test_desktop.py, desktoptheme/ocean-*, layouts | Not yet seen in Plasma; tray/clock text sits straight on the wallpaper |
 | OCN-032 | Ocean Look layout app render test | P1 | 018 | IMPLEMENTED | UNTESTED | usr/bin/ocean-look | Same Qt limitation as OCN-013 |

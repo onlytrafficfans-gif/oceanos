@@ -1,9 +1,9 @@
 // Part of Ocean Look. Removes the current panels, then builds this layout.
 panels().forEach(function (p) { p.remove(); });
-// Ocean Dock: the tilted 3D Apps button plus open apps on a see-through dock,
+// Ocean Dock: the tilted 3D Apps button plus open apps on a see-through dock in the bottom-left corner,
 // nothing pinned; tray and clock in a small panel top right.
 var p = new Panel;
-p.location = "bottom"; p.floating = true; p.lengthMode = "fit"; p.alignment = "center";
+p.location = "bottom"; p.floating = true; p.lengthMode = "fit"; p.alignment = "left";
 p.hiding = "dodgewindows"; p.height = Math.round(gridUnit * 3.4);
 var k = p.addWidget("org.kde.plasma.kickoff");
 k.currentConfigGroup = ["General"];

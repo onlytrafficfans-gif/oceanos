@@ -28,6 +28,7 @@ class Desktop(unittest.TestCase):
             self.assertIn('writeConfig("launchers", [])', s, f)
             self.assertNotIn("applications:", s, f)
             self.assertIn('alignment = "right"', s, f)  # tray + clock top right
+            self.assertRegex(s, r'(panel|p)\.alignment = "left"')  # Apps button bottom-left corner
 
     def test_apps_icon_all_sizes_transparent(self):
         for n in (16, 22, 24, 32, 48, 64, 128, 256, 512):
