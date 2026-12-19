@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2034
+# ---------------------------------------------------------------------------
+#  Ocean OS - archiso profile definition
+#  To rename the distro: ../rename.sh "NewName"
+# ---------------------------------------------------------------------------
+
+iso_name="ocean-os"
+iso_label="OCEAN_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_publisher="Ocean OS"
+iso_application="Ocean OS Live / Install"
+iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+install_dir="arch"
+buildmodes=('iso')
+bootmodes=('bios.syslinux'
+           'uefi.systemd-boot')
+arch="x86_64"
+pacman_conf="pacman.conf"
+airootfs_image_type="squashfs"
+# zstd = much faster to boot and build than xz, slightly bigger ISO
+airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
+# Boot splash (Plymouth) and a quiet boot on the live USB
+kernel_params_x86_64="quiet splash"
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+  ["/etc/gshadow"]="0:0:400"
+  ["/etc/sudoers.d/10-ocean-live"]="0:0:440"
+  ["/root"]="0:0:750"
+  ["/usr/local/bin/choose-mirror"]="0:0:755"
+  ["/usr/local/bin/ocean-live-setup"]="0:0:755"
+  ["/usr/local/bin/ocean-install"]="0:0:755"
+  ["/usr/local/bin/ocean-post-install"]="0:0:755"
+  ["/usr/local/bin/ocean-ai-setup"]="0:0:755"
+  ["/usr/local/bin/ocean-webapp"]="0:0:755"
+  ["/usr/bin/ocean-look"]="0:0:755"
+)

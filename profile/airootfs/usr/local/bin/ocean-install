@@ -1,0 +1,3 @@
+#!/bin/bash
+# Starts the graphical installer as root inside the live Wayland session.
+exec sudo -E /usr/bin/calamares "$@"

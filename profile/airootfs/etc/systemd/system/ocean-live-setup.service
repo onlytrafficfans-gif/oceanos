@@ -1,0 +1,11 @@
+[Unit]
+Description=Prepare the live user's home folder (live session only)
+Before=display-manager.service
+After=systemd-sysusers.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ocean-live-setup
+
+[Install]
+WantedBy=multi-user.target

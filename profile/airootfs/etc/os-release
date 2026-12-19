@@ -1,0 +1,8 @@
+NAME="Ocean OS"
+PRETTY_NAME="Ocean OS"
+ID=ocean
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;20;184;166"
+HOME_URL="https://example.com/ocean"
+LOGO=ocean-logo

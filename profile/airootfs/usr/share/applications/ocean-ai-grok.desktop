@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Grok
+Comment=xAI Grok (sign in with your account or subscription)
+Exec=ocean-webapp grok https://grok.com
+StartupWMClass=ocean-ai-grok
+Icon=ocean-ai-grok
+Categories=X-Ocean-AI;Network;
+Terminal=false

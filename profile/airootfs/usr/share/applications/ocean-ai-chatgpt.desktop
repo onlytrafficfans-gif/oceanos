@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ChatGPT
+Comment=OpenAI ChatGPT (sign in with your account or subscription)
+Exec=ocean-webapp chatgpt https://chatgpt.com
+StartupWMClass=ocean-ai-chatgpt
+Icon=ocean-ai-chatgpt
+Categories=X-Ocean-AI;Network;
+Terminal=false

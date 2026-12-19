@@ -1,0 +1,18 @@
+#!/bin/bash
+# Live USB only: give the "live" user a home folder with an installer icon.
+set -e
+install -d -m 0750 -o 1000 -g 1000 /home/live
+cp -rT /etc/skel /home/live
+install -d /home/live/Desktop
+cat > /home/live/Desktop/install-ocean.desktop <<'DESK'
+[Desktop Entry]
+Type=Application
+Name=Install Ocean OS
+Comment=Install Ocean OS to this computer
+Icon=calamares
+Exec=ocean-install
+Terminal=false
+Categories=System;
+DESK
+chmod +x /home/live/Desktop/install-ocean.desktop
+chown -R 1000:1000 /home/live

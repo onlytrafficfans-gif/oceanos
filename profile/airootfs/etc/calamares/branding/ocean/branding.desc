@@ -1,0 +1,41 @@
+---
+componentName:  ocean
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+windowExpanding:    normal
+windowSize: 1100px,720px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "Ocean OS"
+    shortProductName:    "Ocean"
+    version:             "rolling"
+    shortVersion:        "rolling"
+    versionedName:       "Ocean OS"
+    shortVersionedName:  "Ocean"
+    bootloaderEntryName: "Ocean"
+    productUrl:          "https://example.com/ocean"
+    supportUrl:          "https://example.com/ocean"
+    knownIssuesUrl:      "https://example.com/ocean"
+    releaseNotesUrl:     "https://example.com/ocean"
+    donateUrl:           "https://example.com/ocean"
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+   SidebarBackground:        "#0b1e2a"
+   SidebarText:              "#ecf2f0"
+   SidebarTextCurrent:       "#ffffff"
+   SidebarBackgroundCurrent: "#14b8a6"
+
+uploadServer :
+    type :    "none"

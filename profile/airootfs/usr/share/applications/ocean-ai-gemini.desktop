@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gemini
+Comment=Google Gemini (sign in with your Google account)
+Exec=ocean-webapp gemini https://gemini.google.com
+StartupWMClass=ocean-ai-gemini
+Icon=ocean-ai-gemini
+Categories=X-Ocean-AI;Network;
+Terminal=false

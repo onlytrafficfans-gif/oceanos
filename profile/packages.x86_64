@@ -1,0 +1,207 @@
+# ============================================================================
+#  Ocean OS - package list
+#  One package per line. Lines starting with # are ignored.
+#  Everything here ends up on the live USB AND on the installed system.
+# ============================================================================
+
+# ---- Base system -----------------------------------------------------------
+base
+base-devel
+linux-firmware
+linux-firmware-marvell
+sof-firmware
+amd-ucode
+intel-ucode
+mkinitcpio
+mkinitcpio-archiso
+sudo
+zsh
+nano
+vim
+man-db
+man-pages
+less
+git
+reflector
+arch-install-scripts
+pacman-contrib
+
+# ---- Kernel (GUESS: zen = tuned for desktop/gaming responsiveness) ---------
+# To switch to the stock kernel: replace these two lines with "linux" and
+# "linux-headers", and run rename-kernel steps in BUILD-GUIDE.md.
+linux-zen
+linux-zen-headers
+
+# ---- Graphics: newest Mesa + Vulkan for AMD / Intel -------------------------
+mesa
+lib32-mesa
+vulkan-radeon
+lib32-vulkan-radeon
+vulkan-intel
+lib32-vulkan-intel
+vulkan-icd-loader
+lib32-vulkan-icd-loader
+vulkan-tools
+intel-media-driver
+libva-utils
+mesa-utils
+
+# ---- Graphics: NVIDIA open kernel driver (RTX 20-series / GTX 16 and newer)
+nvidia-open-dkms
+nvidia-utils
+lib32-nvidia-utils
+nvidia-settings
+egl-wayland
+dkms
+
+# ---- Desktop: KDE Plasma on Wayland (GUESS - Hyprland is the alternative) --
+plasma-meta
+sddm
+kde-gtk-config
+xdg-desktop-portal-kde
+xdg-desktop-portal-gtk
+xorg-xwayland
+qt6-wayland
+konsole
+dolphin
+dolphin-plugins
+kate
+ark
+spectacle
+gwenview
+okular
+kcalc
+filelight
+partitionmanager
+kwalletmanager
+discover
+packagekit-qt6
+flatpak
+plymouth
+breeze-plymouth
+plymouth-kcm
+
+# ---- Look & feel ------------------------------------------------------------
+papirus-icon-theme
+kvantum
+inter-font
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+
+# ---- Audio / video ---------------------------------------------------------
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+ffmpeg
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+gst-libav
+mpv
+
+# ---- Network / hardware ----------------------------------------------------
+networkmanager
+network-manager-applet
+modemmanager
+bluez
+bluez-utils
+cups
+system-config-printer
+power-profiles-daemon
+fwupd
+zram-generator
+bolt
+usbutils
+smartmontools
+
+# ---- Gaming / performance extras (remove this block if you don't want it) --
+steam
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+gamescope
+
+# ---- Creative studio: photo & design ---------------------------------------
+krita
+gimp
+inkscape
+darktable
+rawtherapee
+digikam
+mypaint
+scribus
+fontforge
+imagemagick
+
+# ---- Creative studio: video, streaming, animation & 3D ---------------------
+kdenlive
+shotcut
+obs-studio
+handbrake
+synfigstudio
+blender
+freecad
+godot
+
+# ---- Creative studio: music & audio production -----------------------------
+audacity
+ardour
+lmms
+hydrogen
+musescore
+mixxx
+carla
+surge-xt
+zynaddsubfx
+qpwgraph
+easyeffects
+realtime-privileges
+
+# ---- AI: local models + tools (see ocean-ai-setup for the rest) -------------
+ollama
+ollama-vulkan
+nodejs
+npm
+python
+python-pip
+chromium
+kdialog
+python-pyqt6
+
+# ---- Everyday apps ---------------------------------------------------------
+firefox
+
+# ---- Filesystems -----------------------------------------------------------
+btrfs-progs
+dosfstools
+e2fsprogs
+exfatprogs
+ntfs-3g
+xfsprogs
+
+# ---- Installer (Calamares is built from the AUR by build.sh) ---------------
+calamares
+ckbcomp
+grub
+efibootmgr
+os-prober
+memtest86+
+memtest86+-efi
+syslinux
+edk2-shell
+
+# ---- Virtual machines (so the ISO works nicely in VirtualBox / VMware) ----
+virtualbox-guest-utils
+open-vm-tools
+qemu-guest-agent
+hyperv
+spice-vdagent
+
+# ---- Accessibility (screen reader boot option) -----------------------------
+espeakup
+brltty

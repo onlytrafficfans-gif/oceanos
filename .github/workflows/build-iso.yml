@@ -1,0 +1,51 @@
+# Builds the Nova Linux ISO on GitHub's servers.
+# Runs on every push to main, or by hand from the Actions tab.
+# The ISO is attached to a GitHub Release, split into <2 GB parts.
+name: Build Nova ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+          sudo docker image prune -af
+          df -h / /mnt
+
+      - uses: actions/checkout@v4
+
+      - name: Build ISO in an Arch Linux container
+        run: |
+          sudo mkdir -p /mnt/ocean && sudo cp -a . /mnt/ocean/
+          sudo docker run --rm --privileged -v /mnt/ocean:/ocean -w /ocean \
+            archlinux:latest bash ./build.sh
+
+      - name: Split ISO for download
+        run: |
+          cd /mnt/ocean/out
+          ISO=$(ls *.iso)
+          sha256sum "$ISO" > "$ISO.sha256"
+          sudo split -b 1900M -d "$ISO" "$ISO.part"
+          sudo rm "$ISO"
+          ls -lh
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Nova Linux build ${{ github.run_number }}
+          body: |
+            Download every .part file and the .sha256 file into one folder, then join them:
+            - Mac / Linux: `cat nova-linux-*.iso.part* > nova-linux.iso`
+            - Windows (PowerShell): `cmd /c copy /b nova-linux-*.iso.part* nova-linux.iso`
+          files: /mnt/ocean/out/*

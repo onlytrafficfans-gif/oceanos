@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Muse
+Comment=Meta Muse personal AI agent (sign in with your Meta account)
+Exec=ocean-webapp muse https://muse.ai
+StartupWMClass=ocean-ai-muse
+Icon=ocean-ai-muse
+Categories=X-Ocean-AI;Network;
+Terminal=false

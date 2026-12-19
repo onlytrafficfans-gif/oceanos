@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Ocean Look - pick your desktop layout, light/dark, accent colour and effects.
+
+Every change is applied straight away and can be changed back at any time.
+Under the hood it only uses standard KDE Plasma tools, so anything set here
+can also be changed later in System Settings.
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtGui import QIcon, QPixmap, QColor, QFont
+from PyQt6.QtWidgets import (
+    QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
+    QGridLayout, QToolButton, QCheckBox, QButtonGroup, QFrame, QScrollArea,
+)
+
+SHARE = Path("/usr/share/ocean")
+LAYOUTS = [
+    ("dock",    "Ocean Dock", "A floating dock, centered. Clean and modern."),
+    ("modern",  "Modern",    "Full-width bar with apps in the middle, like Windows 11."),
+    ("classic", "Classic",   "Menu on the left, window names on the bar, like Windows 10."),
+    ("studio",  "Studio",    "Top bar with app menus and a dock, like macOS."),
+    ("focus",   "Focus",     "Minimal top bar, full-screen launcher, hidden dock."),
+]
+ACCENTS = ["#14b8a6", "#e8c08c", "#0ea5e9", "#3b82f6", "#8b5cf6",
+           "#10b981", "#f97316", "#ec4899"]
+CONFIG = Path.home() / ".config" / "ocean-look"
+FIRST_RUN_FLAG = CONFIG / "welcome-done"
+ALWAYS_SHOW = CONFIG / "show-at-login"
+
+
+def run(*cmd):
+    """Run a command, never crash the app if a tool is missing."""
+    try:
+        subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def kwrite(file, group, key, value):
+    run("kwriteconfig6", "--file", file, "--group", group, "--key", key, str(value))
+
+
+def kread(file, group, key, default=""):
+    try:
+        out = subprocess.run(["kreadconfig6", "--file", file, "--group", group,
+                              "--key", key, "--default", default],
+                             capture_output=True, text=True, timeout=10)
+        return out.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return default
+
+
+def plasma_script(js):
+    run("dbus-send", "--session", "--dest=org.kde.plasmashell", "--type=method_call",
+        "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", "string:" + js)
+
+
+def kwin_reconfigure():
+    run("dbus-send", "--session", "--dest=org.kde.KWin", "--type=method_call",
+        "/KWin", "org.kde.KWin.reconfigure")
+
+
+# ---------------------------------------------------------------- actions
+def apply_layout(name):
+    js = (SHARE / "layouts" / f"{name}.js").read_text()
+    plasma_script(js)
+    CONFIG.mkdir(parents=True, exist_ok=True)
+    (CONFIG / "layout").write_text(name)
+
+
+def apply_mode(dark):
+    run("plasma-apply-colorscheme", "OceanDark" if dark else "OceanLight")
+    run("plasma-apply-desktoptheme", "breeze-dark" if dark else "breeze-light")
+    run("/usr/lib/plasma-changeicons", "Papirus-Dark" if dark else "Papirus-Light")
+
+
+def apply_accent(hexcolor):
+    run("plasma-apply-colorscheme", "--accent-color", hexcolor)
+
+
+def set_effect(plugin, on):
+    kwrite("kwinrc", "Plugins", f"{plugin}Enabled", "true" if on else "false")
+    kwin_reconfigure()
+
+
+# ---------------------------------------------------------------- UI
+STYLE = """
+QWidget { font-family: Inter, sans-serif; font-size: 10pt; }
+#title { font-size: 22pt; font-weight: 700; }
+#subtitle { color: palette(placeholder-text); font-size: 11pt; }
+#section { font-size: 12pt; font-weight: 600; margin-top: 10px; }
+QToolButton#card { border: 2px solid transparent; border-radius: 14px; padding: 8px;
+                   background: palette(alternate-base); }
+QToolButton#card:hover { border-color: palette(mid); }
+QToolButton#card:checked { border-color: palette(highlight); }
+QPushButton#swatch { border-radius: 16px; min-width: 32px; min-height: 32px;
+                     max-width: 32px; max-height: 32px; border: 3px solid transparent; }
+QPushButton#swatch:checked { border-color: palette(text); }
+QPushButton#mode { border-radius: 10px; padding: 10px 22px; font-weight: 600; }
+QPushButton#mode:checked { background: palette(highlight); color: palette(highlighted-text); }
+"""
+
+
+class OceanLook(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Ocean Look")
+        self.setWindowIcon(QIcon.fromTheme("ocean-logo"))
+        self.resize(1100, 820)
+        self.setStyleSheet(STYLE)
+
+        outer = QVBoxLayout(self)
+        scroll = QScrollArea(widgetResizable=True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer.addWidget(scroll)
+        page = QWidget()
+        scroll.setWidget(page)
+        v = QVBoxLayout(page)
+        v.setContentsMargins(32, 24, 32, 24)
+        v.setSpacing(10)
+
+        title = QLabel("Make Ocean yours", objectName="title")
+        sub = QLabel("Pick a layout, colours and effects. Changes apply right away, "
+                     "and you can come back here any time from the app menu.",
+                     objectName="subtitle", wordWrap=True)
+        v.addWidget(title)
+        v.addWidget(sub)
+
+        # ---- Layouts
+        v.addWidget(QLabel("Desktop layout", objectName="section"))
+        grid = QGridLayout()
+        grid.setSpacing(14)
+        self.layout_group = QButtonGroup(self)
+        current = (CONFIG / "layout").read_text().strip() if (CONFIG / "layout").exists() else "dock"
+        for i, (key, name, desc) in enumerate(LAYOUTS):
+            b = QToolButton(objectName="card", checkable=True)
+            b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            b.setIcon(QIcon(str(SHARE / "look" / "previews" / f"{key}.png")))
+            b.setIconSize(QSize(300, 169))
+            b.setText(f"{name}\n{desc}")
+            b.setToolTip(desc)
+            b.setChecked(key == current)
+            b.clicked.connect(lambda _=False, k=key: apply_layout(k))
+            self.layout_group.addButton(b)
+            grid.addWidget(b, i // 3, i % 3)
+        v.addLayout(grid)
+
+        # ---- Light / dark
+        v.addWidget(QLabel("Style", objectName="section"))
+        row = QHBoxLayout()
+        dark_now = "Light" not in kread("kdeglobals", "General", "ColorScheme", "OceanDark")
+        mode_group = QButtonGroup(self)
+        for label, dark in (("Dark", True), ("Light", False)):
+            b = QPushButton(label, objectName="mode", checkable=True)
+            b.setChecked(dark == dark_now)
+            b.clicked.connect(lambda _=False, d=dark: apply_mode(d))
+            mode_group.addButton(b)
+            row.addWidget(b)
+        row.addStretch()
+        v.addLayout(row)
+
+        # ---- Accent colour
+        v.addWidget(QLabel("Accent colour", objectName="section"))
+        row = QHBoxLayout()
+        accent_group = QButtonGroup(self)
+        for c in ACCENTS:
+            b = QPushButton(objectName="swatch", checkable=True)
+            b.setStyleSheet(f"background: {c};")
+            b.setToolTip(c)
+            b.clicked.connect(lambda _=False, col=c: apply_accent(col))
+            accent_group.addButton(b)
+            row.addWidget(b)
+            if c == ACCENTS[0]:
+                b.setChecked(True)
+        row.addStretch()
+        v.addLayout(row)
+
+        # ---- Effects
+        v.addWidget(QLabel("Effects", objectName="section"))
+        effects = [
+            ("blur", "Glass blur behind panels and menus", True),
+            ("wobblywindows", "Wobbly windows when you drag them", True),
+            ("magiclamp", "Genie animation when minimising", True),
+            ("shakecursor", "Shake the mouse to find the pointer", True),
+        ]
+        for plugin, label, default in effects:
+            cb = QCheckBox(label)
+            cb.setChecked(kread("kwinrc", "Plugins", f"{plugin}Enabled",
+                                "true" if default else "false") == "true")
+            cb.toggled.connect(lambda on, p=plugin: set_effect(p, on))
+            v.addWidget(cb)
+
+        # ---- Footer
+        v.addSpacing(12)
+        foot = QHBoxLayout()
+        self.startup = QCheckBox("Show this window every time I log in")
+        self.startup.setChecked(ALWAYS_SHOW.exists())
+        foot.addWidget(self.startup)
+        foot.addStretch()
+        more = QPushButton("More settings...")
+        more.clicked.connect(lambda: subprocess.Popen(["systemsettings", "kcm_lookandfeel"]))
+        done = QPushButton("Done")
+        done.setDefault(True)
+        done.clicked.connect(self.close)
+        foot.addWidget(more)
+        foot.addWidget(done)
+        v.addLayout(foot)
+
+    def closeEvent(self, event):
+        CONFIG.mkdir(parents=True, exist_ok=True)
+        FIRST_RUN_FLAG.touch()
+        if self.startup.isChecked():
+            ALWAYS_SHOW.touch()
+        else:
+            ALWAYS_SHOW.unlink(missing_ok=True)
+        super().closeEvent(event)
+
+
+def main():
+    # --first-run: only open if the user hasn't finished it before
+    if "--first-run" in sys.argv and FIRST_RUN_FLAG.exists() and not ALWAYS_SHOW.exists():
+        return 0
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-look")
+    w = OceanLook()
+    w.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

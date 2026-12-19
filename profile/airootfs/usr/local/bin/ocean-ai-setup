@@ -1,0 +1,67 @@
+#!/bin/bash
+# =============================================================================
+#  Ocean AI Setup - pick the AI tools you want and they get installed.
+#  Everything here needs internet. Accounts / subscriptions / API keys are
+#  entered later, inside each tool, when it first starts.
+# =============================================================================
+export NPM_CONFIG_PREFIX="$HOME/.local"; export PATH="$HOME/.local/bin:$PATH"
+
+gpu="none"
+lspci | grep -qi 'vga.*nvidia\|3d.*nvidia' && gpu="nvidia"
+lspci | grep -qi 'vga.*\(amd\|ati\)\|display.*\(amd\|ati\)' && [ "$gpu" = none ] && gpu="amd"
+
+choices=$(kdialog --title "Ocean AI Setup" --separate-output --checklist \
+"Choose what to install (you can run this again any time):" \
+  claude    "Claude Code - Anthropic's AI coding agent (terminal)" on \
+  codex     "Codex CLI - OpenAI's coding agent (terminal)" on \
+  gemini    "Gemini CLI - Google's AI agent (terminal)" on \
+  openclaw  "OpenClaw - personal AI assistant that runs on your PC" on \
+  hermes    "Hermes Agent - Nous Research's self-improving AI agent" on \
+  gpu       "Speed up local AI with your graphics card (detected: $gpu)" on \
+  alpaca    "Alpaca - simple chat app for local AI models" on \
+  model     "Download a starter local AI model" on \
+  hermesllm "Hermes 3 - Nous Research's open model, runs locally in Ollama" on \
+  lmstudio  "LM Studio - app to find and run local models (opens download page)" off \
+) || exit 0
+
+step(){ echo; echo -e "\e[1;35m==> $*\e[0m"; }
+
+for c in $choices; do case $c in
+  claude)   step "Installing Claude Code"
+            curl -fsSL https://claude.ai/install.sh | bash ;;
+  codex)    step "Installing Codex CLI"
+            npm install -g @openai/codex ;;
+  gemini)   step "Installing Gemini CLI"
+            npm install -g @google/gemini-cli ;;
+  openclaw) step "Installing OpenClaw"
+            npm install -g openclaw@latest && openclaw onboard --install-daemon ;;
+  hermes)   step "Installing Hermes Agent"
+            curl -fsSL https://hermesagent.com/install.sh | bash ;;
+  gpu)      step "Graphics acceleration for local AI ($gpu)"
+            case $gpu in
+              nvidia) sudo pacman -S --needed --noconfirm ollama-cuda ;;
+              amd)    sudo pacman -S --needed --noconfirm ollama-rocm ;;
+              *)      echo "Using Vulkan acceleration (already installed)." ;;
+            esac
+            sudo systemctl enable --now ollama ;;
+  alpaca)   step "Installing Alpaca"
+            flatpak install -y --user flathub com.jeffser.Alpaca ;;
+  model)    m=$(kdialog --title "Starter model" --inputbox \
+              "Model to download (browse more at ollama.com/library).\nSmall models run on any PC; bigger ones need a strong GPU." \
+              "llama3.2:3b") && { step "Downloading $m"; sudo systemctl enable --now ollama; ollama pull "$m"; } ;;
+  hermesllm) step "Downloading Hermes 3 (local model)"
+            sudo systemctl enable --now ollama; ollama pull hermes3:8b ;;
+  lmstudio) xdg-open https://lmstudio.ai/download ;;
+esac; done
+
+step "All done!"
+cat <<'MSG'
+How to start each tool (type in a terminal):
+  claude        Claude Code      (sign in with your Claude subscription or API key)
+  codex         Codex CLI        (sign in with your ChatGPT subscription or API key)
+  gemini        Gemini CLI       (sign in with your Google account)
+  openclaw      OpenClaw         (choose which AI it uses during setup)
+  hermes setup  Hermes Agent     (pick a provider: Nous Portal, OpenAI, Claude, or local)
+  ollama run hermes3:8b          chat with a local model, no internet needed
+ChatGPT, Claude, Gemini, Grok, Manus, Muse and Perplexity are in the app menu under "AI".
+MSG

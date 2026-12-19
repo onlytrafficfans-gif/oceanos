@@ -1,0 +1,35 @@
+#!/bin/bash
+# Runs INSIDE the freshly installed system (called by the installer).
+# Removes everything that only makes sense on the live USB.
+set -x
+
+# Kernel image for the installed system (mkinitcpio + GRUB look in /boot)
+kver="$(ls /usr/lib/modules | grep zen | head -n1)"
+[ -n "$kver" ] && cp -f "/usr/lib/modules/${kver}/vmlinuz" /boot/vmlinuz-linux-zen
+
+# Live-only config
+rm -f /etc/sddm.conf.d/00-ocean-live-autologin.conf
+rm -f /etc/sudoers.d/10-ocean-live
+rm -f /etc/mkinitcpio.conf.d/archiso.conf
+rm -f /etc/systemd/system/multi-user.target.wants/ocean-live-setup.service
+rm -f /etc/systemd/system/ocean-live-setup.service
+rm -f /etc/systemd/system/multi-user.target.wants/pacman-init.service
+rm -f /etc/systemd/system/pacman-init.service
+rm -f /etc/systemd/system/multi-user.target.wants/choose-mirror.service
+rm -f /etc/systemd/system/choose-mirror.service
+rm -f /etc/systemd/system/etc-pacman.d-gnupg.mount
+rm -f /etc/systemd/journald.conf.d/volatile-storage.conf
+rm -f /etc/systemd/logind.conf.d/do-not-suspend.conf
+rm -f /etc/systemd/system-generators/systemd-gpt-auto-generator
+rm -f /usr/local/bin/ocean-live-setup /usr/local/bin/choose-mirror /usr/local/bin/ocean-install
+
+# Lock the root account (users get sudo through the "wheel" group)
+passwd -l root
+
+# Fresh package-signing keys for this machine
+pacman-key --init
+pacman-key --populate archlinux
+
+# The installer is not needed after installing
+pacman -Rns --noconfirm calamares ckbcomp mkinitcpio-archiso || true
+exit 0

@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Ocean OS" } ],
+        "Category": "",
+        "Description": "The Ocean OS desktop: dark, glassy, violet",
+        "Id": "org.ocean.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "Ocean",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-MainScript": "defaults"
+}

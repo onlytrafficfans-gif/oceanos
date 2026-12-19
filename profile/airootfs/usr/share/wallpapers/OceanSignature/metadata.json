@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Ocean OS"
+            }
+        ],
+        "Id": "OceanSignature",
+        "License": "All rights reserved (Ocean OS artwork)",
+        "Name": "Ocean Signature"
+    }
+}

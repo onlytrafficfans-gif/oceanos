@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Claude
+Comment=Anthropic Claude (sign in with your account or subscription)
+Exec=ocean-webapp claude https://claude.ai
+StartupWMClass=ocean-ai-claude
+Icon=ocean-ai-claude
+Categories=X-Ocean-AI;Network;
+Terminal=false

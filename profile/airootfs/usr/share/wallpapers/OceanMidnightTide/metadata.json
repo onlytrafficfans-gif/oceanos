@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Ocean OS"
+            }
+        ],
+        "Id": "OceanMidnightTide",
+        "License": "All rights reserved (Ocean OS artwork)",
+        "Name": "Midnight Tide"
+    }
+}

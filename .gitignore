@@ -1,0 +1,10 @@
+# build outputs
+/work/
+/out/
+/localrepo/
+/pacman.build.conf
+*.iso
+*.qcow2
+ovmf_vars.fd
+__pycache__/
+*.pyc

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Perplexity
+Comment=Perplexity AI search
+Exec=ocean-webapp perplexity https://www.perplexity.ai
+StartupWMClass=ocean-ai-perplexity
+Icon=ocean-ai-perplexity
+Categories=X-Ocean-AI;Network;
+Terminal=false

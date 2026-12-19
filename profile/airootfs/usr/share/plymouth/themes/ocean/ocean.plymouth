@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Ocean OS
+Description=Ocean OS boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ocean
+ScriptFile=/usr/share/plymouth/themes/ocean/ocean.script

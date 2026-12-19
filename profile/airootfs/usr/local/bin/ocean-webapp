@@ -1,0 +1,6 @@
+#!/bin/bash
+# Opens an AI web app in its own window, with its own saved sign-in.
+id="$1"; url="$2"
+exec chromium --app="$url" --class="ocean-ai-$id" \
+     --user-data-dir="$HOME/.local/share/ocean-ai/$id" \
+     --ozone-platform-hint=auto --enable-features=WaylandWindowDecorations

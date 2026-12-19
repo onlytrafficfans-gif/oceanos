@@ -1,0 +1,6 @@
+[Common]
+OutlineCloseButton=false
+ShadowSize=ShadowVeryLarge
+
+[Style]
+MenuOpacity=80

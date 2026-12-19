@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Manus
+Comment=Manus AI agent (sign in with your account)
+Exec=ocean-webapp manus https://manus.im
+StartupWMClass=ocean-ai-manus
+Icon=ocean-ai-manus
+Categories=X-Ocean-AI;Network;
+Terminal=false

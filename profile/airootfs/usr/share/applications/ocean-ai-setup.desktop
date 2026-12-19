@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean AI Setup
+Comment=Install Claude Code, Codex, Gemini CLI, OpenClaw, Hermes and local AI models
+Exec=konsole --hold -e ocean-ai-setup
+Icon=ocean-ai-setup
+Categories=X-Ocean-AI;System;
+Terminal=false

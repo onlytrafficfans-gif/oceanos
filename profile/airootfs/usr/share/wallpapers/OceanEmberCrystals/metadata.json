@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Ocean OS"
+            }
+        ],
+        "Id": "OceanEmberCrystals",
+        "License": "All rights reserved (Ocean OS artwork)",
+        "Name": "Ember Crystals"
+    }
+}

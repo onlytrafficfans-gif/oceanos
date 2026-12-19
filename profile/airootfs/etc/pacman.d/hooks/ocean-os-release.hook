@@ -1,0 +1,11 @@
+# Keeps the Ocean name after Arch's "filesystem" package is updated.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Restoring Ocean OS os-release...
+When = PostTransaction
+Exec = /usr/bin/cp -f /usr/share/ocean/os-release /etc/os-release
