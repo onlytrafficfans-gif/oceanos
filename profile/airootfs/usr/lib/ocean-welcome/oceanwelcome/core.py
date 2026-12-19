@@ -21,7 +21,7 @@ APPS = {
     "kdenlive": ["org.kde.kdenlive"], "capcut": ["ocean-web-capcut"],
     "obs": ["com.obsproject.Studio"], "darktable": ["org.darktable.darktable"],
     "blender": ["blender"], "godot": ["org.godotengine.Godot", "godot"],
-    "ardour": ["ardour9", "ardour8", "ardour"], "lmms": ["lmms"], "audacity": ["audacity"],
+    "ardour": ["ardour9", "ardour8", "ardour"], "audacity": ["audacity"],
     "waveform": ["ocean-get-waveform"],
     "calc": ["libreoffice-calc"], "writer": ["libreoffice-writer"],
     "impress": ["libreoffice-impress"], "calendar": ["org.kde.merkuro.calendar"],
@@ -40,7 +40,7 @@ APPS = {
 
 # (key, label, menu section, apps) - same six roles as the preview.
 ROLES = [
-    ("artist", "Artist or creator", "create", ["krita", "gimp", "inkscape", "kdenlive", "capcut"]),
+    ("artist", "Artist or creator", "studio", ["krita", "gimp", "inkscape", "kdenlive", "capcut"]),
     ("business", "Business owner", "work", ["calc", "writer", "calendar", "chatgpt"]),
     ("pro", "Office professional", "work", ["writer", "impress", "calendar", "keepass"]),
     ("student", "Student", "work", ["writer", "xournal", "foliate", "calendar"]),
@@ -49,17 +49,18 @@ ROLES = [
     ("gamer", "Gamer", "play", ["steam", "obs", "helper"]),
 ]
 MAKES = [
-    ("video", "Videos", "create", ["kdenlive", "capcut", "obs"]),
-    ("music", "Music", "audio", ["ardour", "waveform", "lmms", "audacity"]),
-    ("photo", "Photos and art", "create", ["krita", "gimp", "darktable"]),
-    ("three", "3D and games", "create", ["blender", "godot"]),
+    ("video", "Videos", "studio", ["kdenlive", "capcut", "obs"]),
+    ("music", "Music", "studio", ["waveform", "ardour", "audacity"]),
+    ("photo", "Photos and art", "studio", ["krita", "gimp", "darktable"]),
+    ("three", "3D and games", "studio", ["blender", "godot"]),
     ("apps", "Apps and websites", "dev", ["vscode", "github-desktop", "supabase"]),
     ("docs", "Documents and slides", "work", ["writer", "impress"]),
 ]
 AIS = [("claude", "Claude"), ("chatgpt", "ChatGPT"), ("gemini", "Gemini"),
        ("grok", "Grok"), ("perplexity", "Perplexity"), ("manus", "Manus"),
        ("muse", "Muse"), ("metaai", "Meta AI"), ("kimi", "Kimi")]
-SECTIONS = ["ai", "create", "audio", "work", "dev", "play", "sys"]
+SECTIONS = ["ai", "studio", "work", "dev", "social", "money", "play", "sys"]
+# "studio" = video + music/audio + photo/design + 3D (one section, layered inside); "dev" = Developer
 MAX_PINS = 12
 
 DEFAULTS = {"roles": [], "make": [], "ai": [], "adult": False, "phone": "later",

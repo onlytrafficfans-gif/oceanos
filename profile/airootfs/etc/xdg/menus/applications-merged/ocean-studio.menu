@@ -1,0 +1,54 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+<!-- Ocean OS: one "Studio" section (video, audio, photo, 3D layered inside) in place of
+     KDE's separate Graphics and Multimedia sections; "Development" shown as "Developer". -->
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>Graphics</Name>
+    <Deleted/>
+  </Menu>
+  <Menu>
+    <Name>Multimedia</Name>
+    <Deleted/>
+  </Menu>
+  <Menu>
+    <Name>Development</Name>
+    <Directory>ocean-developer.directory</Directory>
+  </Menu>
+  <Menu>
+    <Name>Studio</Name>
+    <Directory>ocean-studio.directory</Directory>
+    <Menu>
+      <Name>Video</Name>
+      <Directory>ocean-studio-video.directory</Directory>
+      <Include><Category>Video</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Music and audio</Name>
+      <Directory>ocean-studio-audio.directory</Directory>
+      <Include><Category>Audio</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Photo and design</Name>
+      <Directory>ocean-studio-photo.directory</Directory>
+      <Include>
+        <And><Category>Graphics</Category><Not><Category>3DGraphics</Category></Not></And>
+      </Include>
+    </Menu>
+    <Menu>
+      <Name>3D and animation</Name>
+      <Directory>ocean-studio-3d.directory</Directory>
+      <Include><Category>3DGraphics</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>More studio tools</Name>
+      <Directory>ocean-studio-more.directory</Directory>
+      <Include>
+        <And>
+          <Category>AudioVideo</Category>
+          <Not><Or><Category>Audio</Category><Category>Video</Category></Or></Not>
+        </And>
+      </Include>
+    </Menu>
+  </Menu>
+</Menu>

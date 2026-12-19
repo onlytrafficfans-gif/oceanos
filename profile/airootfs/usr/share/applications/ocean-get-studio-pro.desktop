@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fender Studio Pro
+Comment=Formerly Studio One. Opens Fender's Linux beta download (needs your MyFender account and license)
+Exec=ocean-get studio-pro
+Icon=ocean-app-studiopro
+Categories=AudioVideo;Audio;
+Terminal=false

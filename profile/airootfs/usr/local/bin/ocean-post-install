@@ -12,6 +12,12 @@ for moddir in /usr/lib/modules/*/; do
     echo "kernel: ${pkgbase}"
 done
 
+# Install Waveform (and any other "download on first internet" apps) on the
+# installed system only, never on the live USB.
+mkdir -p /etc/systemd/system/multi-user.target.wants
+ln -sf /etc/systemd/system/ocean-preinstall-apps.service \
+    /etc/systemd/system/multi-user.target.wants/ocean-preinstall-apps.service
+
 # Live-only config
 rm -f /etc/sddm.conf.d/00-ocean-live-autologin.conf
 rm -f /etc/sudoers.d/10-ocean-live

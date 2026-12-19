@@ -55,7 +55,7 @@ Presentation {
             anchors.centerIn: parent; width: parent.width * 0.8
             horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
             color: "white"; font.pixelSize: 28; font.bold: true
-            text: "A full creative studio<br/><span style='font-size:18px;font-weight:normal'>Krita, GIMP, darktable, Blender, Kdenlive, OBS, Ardour, LMMS, MuseScore and more, all installed.</span>"
+            text: "A full creative studio<br/><span style='font-size:18px;font-weight:normal'>Krita, GIMP, darktable, Blender, Kdenlive, OBS, Ardour, Waveform, MuseScore and more, all installed.</span>"
             textFormat: Text.RichText
         }
     }

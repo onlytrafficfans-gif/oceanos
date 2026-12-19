@@ -202,5 +202,37 @@ class TerminalAndApps(unittest.TestCase):
                 self.assertTrue(list(base.glob(f"*/apps/{icon}.*")), f"{f.name}: {icon}")
 
 
+class StudioMenu(unittest.TestCase):
+    def test_studio_and_developer_sections(self):
+        import xml.dom.minidom as m
+        doc = m.parse(os.path.join(ROOT, "etc/xdg/menus/applications-merged/ocean-studio.menu"))
+        names = [n.firstChild.data for n in doc.getElementsByTagName("Name")]
+        for n in ("Studio", "Video", "Music and audio", "Photo and design", "3D and animation"):
+            self.assertIn(n, names)
+        self.assertEqual(len(doc.getElementsByTagName("Deleted")), 2)   # Graphics + Multimedia
+        dirs = Path(ROOT, "usr/share/desktop-directories")
+        for d in doc.getElementsByTagName("Directory"):
+            self.assertTrue((dirs / d.firstChild.data).exists(), d.firstChild.data)
+        self.assertIn("Name=Developer", (dirs / "ocean-developer.directory").read_text())
+
+    def test_lmms_out_waveform_auto(self):
+        pk = Path(ROOT, "..", "packages.x86_64").read_text().split()
+        self.assertNotIn("lmms", pk)
+        for f in Path(ROOT).rglob("*"):
+            if f.is_file() and f.suffix in ("", ".json", ".desktop", ".qml", ".py", ".sh"):
+                try:
+                    self.assertNotIn("lmms", f.read_text().lower(), str(f))
+                except UnicodeDecodeError:
+                    pass
+        svc = Path(ROOT, "etc/systemd/system/ocean-preinstall-apps.service").read_text()
+        self.assertIn("ConditionPathExists=!/var/lib/ocean/preinstalled", svc)
+        self.assertIn("com.tracktion.Waveform", Path(ROOT, "usr/lib/ocean/ocean-preinstall-apps").read_text())
+        post = Path(ROOT, "usr/local/bin/ocean-post-install").read_text()
+        self.assertIn("ocean-preinstall-apps.service", post)               # installed system only
+        self.assertFalse(Path(ROOT, "etc/systemd/system/multi-user.target.wants/ocean-preinstall-apps.service").exists())
+        cat = json.load(open(Path(ROOT, "usr/share/ocean/get/apps.json")))["apps"]
+        self.assertEqual(cat["studio-pro"]["kind"], "page")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -49,7 +49,7 @@ class Pins(unittest.TestCase):
 
     def test_section_order(self):
         o = core.section_order({"roles": ["dev"], "make": ["music"], "ai": ["claude"]})
-        self.assertEqual(o[:3], ["ai", "dev", "audio"])
+        self.assertEqual(o[:3], ["ai", "dev", "studio"])
         self.assertEqual(sorted(o), sorted(core.SECTIONS))
 
     def test_save_writes_json(self):

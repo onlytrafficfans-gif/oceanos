@@ -5,7 +5,7 @@
       "name": "Waveform",
       "kind": "flatpak",
       "flatpak": "com.tracktion.Waveform",
-      "note": "Waveform Free is a full music studio. Waveform Pro is a paid upgrade you buy from Tracktion and unlock inside the app."
+      "note": "Waveform Free is a full music studio. Ocean installs it automatically the first time the computer is online; if that hasn't happened yet, it downloads now. Waveform Pro is a paid upgrade you buy from Tracktion and unlock inside the app."
     },
     "losslesscut": {
       "name": "LosslessCut",
@@ -66,7 +66,7 @@
       "name": "FL Studio",
       "kind": "page",
       "url": "https://www.image-line.com/fl-studio-download/",
-      "note": "FL Studio is not open source and has no Linux version. You can try the Windows version with Ocean Helper (Wine): download the Windows installer and open it. Many people run it this way, but some plugins and audio setups may not work. LMMS (already installed) is a free, open-source app in the same style."
+      "note": "FL Studio is not open source and has no Linux version. You can try the Windows version with Ocean Helper (Wine): download the Windows installer and open it. Many people run it this way, but some plugins and audio setups may not work. Waveform (installed) is a full music studio that works the same way."
     },
     "anydesk": {
       "name": "AnyDesk",
@@ -85,6 +85,12 @@
       "kind": "page",
       "url": "https://github.com/pinokiocomputer/pinokio/releases",
       "note": "Pinokio installs and runs local AI apps with one click. It is not in Arch's official software, so Ocean opens its release page: download the AppImage for Linux x64."
+    },
+    "studio-pro": {
+      "name": "Fender Studio Pro",
+      "kind": "page",
+      "url": "https://my.fender.com/beta?section=availableprograms",
+      "note": "Fender Studio Pro (formerly PreSonus Studio One) has an official Linux public beta. It needs a MyFender account and a license, and Fender only lets you download it from your account. Join the Linux beta there and choose the Flatpak version. It runs on Wayland, which Ocean OS uses. Fender gives no Linux support yet, and plugin windows may not show."
     }
   }
 }

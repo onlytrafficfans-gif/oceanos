@@ -1,0 +1,16 @@
+#!/bin/bash
+# Ocean OS: install apps we may not ship on the USB (their licenses forbid
+# redistribution) as soon as the installed computer is online.
+# Runs as a system service at boot until it has succeeded once.
+set -u
+MARK=/var/lib/ocean/preinstalled
+APPS=(com.tracktion.Waveform)   # Waveform Free by Tracktion (Flathub)
+
+mkdir -p "$(dirname "$MARK")"
+[ -e "$MARK" ] && exit 0
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || exit 1
+for app in "${APPS[@]}"; do
+    flatpak info --system "$app" >/dev/null 2>&1 && continue
+    flatpak install --system -y --noninteractive flathub "$app" || exit 1
+done
+date -Is > "$MARK"
