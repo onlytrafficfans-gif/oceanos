@@ -45,5 +45,5 @@ Test words: PASS, UNTESTED, HARDWARE DEPENDENT, N/A.
 | OCN-029 | Performance profiles | P2 | - | PARTIAL | - | power-profiles-daemon, gamemode | No Ocean UI or benchmarks |
 | OCN-030 | Hardware compatibility testing | P1 | 018 | BLOCKED | HARDWARE DEPENDENT | - | Needs real machines |
 | OCN-031 | Final audit and release checklist | P0 | all | NOT STARTED | - | - | No release without explicit approval |
-| OCN-033 | Ocean icon theme, metallic silver and gold (Ocean / Ocean-Light, 55 drawn icons, Papirus for the rest) | P2 | - | IMPLEMENTED | PASS (6 checks, renders at 16-256 px) | tools/icons/, tests/test_icons.py | Not yet seen in Plasma; covers folders, trash and core KDE apps; third-party brand icons stay their makers' own |
+| OCN-033 | Ocean icon themes from Colloid (GPL-3.0, pinned), gold folders; owner's 3D icons to go on top | P2 | - | IMPLEMENTED | PASS (8 checks) | tools/icons/build_ocean_icons.py, tests/test_icons.py | Folder colour awaiting owner's pick; 3D icons awaiting owner; not yet seen in Plasma |
 | OCN-032 | Ocean Look layout app render test | P1 | 018 | IMPLEMENTED | UNTESTED | usr/bin/ocean-look | Same Qt limitation as OCN-013 |

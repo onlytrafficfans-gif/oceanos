@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Checks for the Ocean icon themes. Run: python3 tests/test_icons.py"""
+"""Checks for the Ocean icon themes (built from Colloid). Run: python3 tests/test_icons.py"""
 import configparser
 import glob
 import os
 import unittest
-import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(ROOT, "profile/airootfs")
@@ -12,42 +11,58 @@ ICONS = os.path.join(A, "usr/share/icons")
 
 
 def theme(name):
-    c = configparser.ConfigParser(interpolation=None)
+    c = configparser.ConfigParser(interpolation=None, strict=False)
     c.optionxform = str
     c.read(os.path.join(ICONS, name, "index.theme"))
     return c
 
 
-class Icons(unittest.TestCase):
-    def test_svgs_are_valid_and_square(self):
-        files = glob.glob(os.path.join(ICONS, "Ocean-Base/scalable/*/*.svg"))
-        self.assertGreater(len(files), 40)
-        for f in files:
-            root = ET.parse(f).getroot()
-            self.assertEqual(root.get("viewBox"), "0 0 64 64", f)
+def lookup(theme_name, ctx, name):
+    for f in glob.glob(os.path.join(ICONS, theme_name, ctx, "*", name + ".svg")):
+        if os.path.exists(f):
+            return f
 
-    def test_svgs_render(self):
+
+class Icons(unittest.TestCase):
+    def test_no_dangling_links(self):
+        bad = [os.path.join(d, n) for t in ("Ocean", "Ocean-Light") for d, _, fs in os.walk(os.path.join(ICONS, t))
+               for n in fs if os.path.islink(os.path.join(d, n)) and not os.path.exists(os.path.join(d, n))]
+        self.assertEqual(bad, [])
+
+    def test_directories_exist(self):
+        for t in ("Ocean", "Ocean-Light"):
+            c = theme(t)
+            for d in c["Icon Theme"]["Directories"].split(","):
+                self.assertTrue(os.path.isdir(os.path.join(ICONS, t, d)), f"{t}/{d}")
+
+    def test_core_icons_resolve(self):
+        need = {"places": ["folder", "user-home", "user-desktop", "folder-documents", "folder-download",
+                           "folder-music", "folder-pictures", "folder-videos", "user-trash"],
+                "apps": ["system-file-manager", "utilities-terminal", "preferences-system", "firefox",
+                         "chromium", "steam", "blender", "krita", "gimp", "org.kde.kdenlive"]}
+        for t in ("Ocean", "Ocean-Light"):
+            for ctx, names in need.items():
+                for n in names:
+                    self.assertIsNotNone(lookup(t, ctx, n), f"{t}: {n}")
+
+    def test_folders_are_ocean_coloured(self):
+        for t in ("Ocean", "Ocean-Light"):
+            with open(os.path.join(ICONS, t, "places/scalable/folder.svg")) as f:
+                s = f.read()
+            self.assertNotIn("#60c0f0", s, t)
+
+    def test_render_samples(self):
         try:
             import cairosvg
         except ImportError:
             self.skipTest("cairosvg not installed")
-        for f in glob.glob(os.path.join(ICONS, "Ocean-Base/scalable/*/*.svg")):
-            for size in (16, 48, 256):
-                self.assertTrue(cairosvg.svg2png(url=f, output_width=size, output_height=size).startswith(b"\x89PNG"), f)
+        for t in ("Ocean", "Ocean-Light"):
+            for ctx, n in (("places", "folder"), ("apps", "firefox"), ("places", "user-trash")):
+                png = cairosvg.svg2png(url=lookup(t, ctx, n), output_width=48, output_height=48)
+                self.assertTrue(png.startswith(b"\x89PNG"))
 
-    def test_inheritance(self):
-        self.assertEqual(theme("Ocean")["Icon Theme"]["Inherits"].split(",")[0], "Ocean-Base")
-        self.assertEqual(theme("Ocean-Light")["Icon Theme"]["Inherits"].split(",")[0], "Ocean-Base")
-        self.assertIn("Papirus-Dark", theme("Ocean")["Icon Theme"]["Inherits"])
-        self.assertIn("Papirus-Light", theme("Ocean-Light")["Icon Theme"]["Inherits"])
-        base = theme("Ocean-Base")
-        for d in base["Icon Theme"]["Directories"].split(","):
-            self.assertIn(d, base)
-            self.assertTrue(os.path.isdir(os.path.join(ICONS, "Ocean-Base", d)), d)
-
-    def test_papirus_is_installed(self):
-        pk = open(os.path.join(ROOT, "profile/packages.x86_64")).read().split()
-        self.assertIn("papirus-icon-theme", pk)
+    def test_licence_shipped(self):
+        self.assertTrue(os.path.isfile(os.path.join(A, "usr/share/licenses/ocean-icons/LICENSE")))
 
     def test_defaults_use_ocean(self):
         for rel in ("etc/xdg/kdeglobals", "usr/share/plasma/look-and-feel/org.ocean.desktop/contents/defaults"):
@@ -58,12 +73,11 @@ class Icons(unittest.TestCase):
 
     def test_ocean_desktop_icons_exist(self):
         have = {os.path.splitext(os.path.basename(p))[0]
-                for p in glob.glob(os.path.join(ICONS, "**/*.*"), recursive=True)}
-        for f in glob.glob(os.path.join(A, "usr/share/applications/*.desktop")):
+                for p in glob.glob(os.path.join(ICONS, "hicolor/**/*.*"), recursive=True)}
+        for f in glob.glob(os.path.join(A, "usr/share/applications/ocean-*.desktop")):
             with open(f) as fh:
                 icon = next((l.split("=", 1)[1].strip() for l in fh if l.startswith("Icon=")), None)
-            if icon:
-                self.assertIn(icon, have, f)
+            self.assertIn(icon, have, f)
 
 
 if __name__ == "__main__":

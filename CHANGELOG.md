@@ -4,16 +4,18 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
-### 2026-12-19: Ocean icons
-- New **Ocean** icon theme (dark) and **Ocean-Light**, now the default. Drawn
-  for Ocean OS in brushed silver and gold: silver folders with a gold back
-  and engraved emblems for every standard place, trash, and minimal gold and
-  silver line icons on graphite tiles for Files, Terminal, Settings, Software, Text editor,
-  Calculator, System monitor, Images, Documents, Screenshot, Archives, Ocean
-  Look and Ocean Shift. Anything not drawn falls back to Papirus.
-- Ocean Look switches between Ocean and Ocean-Light with dark/light mode.
-- Generator `tools/icons/make_icons.py`, preview `tools/icons/preview.py`,
-  checks `tests/test_icons.py`.
+### 2026-12-19: Ocean icons (third version)
+- The default **Ocean** (dark) and **Ocean-Light** icon themes are now built
+  from Colloid by Vince Liuice (GPL-3.0, pinned commit ceac660), a full
+  professional set of about 10,000 icons, with gold Ocean folders (#d1a64c).
+  The licence ships in /usr/share/licenses/ocean-icons.
+- Replaces the two hand-drawn sets (teal/sand, then silver/gold), which the
+  owner rejected.
+- Build: `tools/icons/build_ocean_icons.py` (copies and recolours SVG data;
+  does not run Colloid's installer). Preview: `tools/icons/preview_pro.py`.
+  Checks: `tests/test_icons.py`.
+- Pending: the owner is making 3D icons for the main folders and apps; they
+  will replace the matching Colloid icons when they arrive.
 
 ### 2026-12-19: Ocean Shift (commit 0165cb2)
 - Added **Ocean Shift** (`ocean-shift`, menu and F6): lists other installed
