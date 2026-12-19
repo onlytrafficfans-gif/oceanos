@@ -1,0 +1,19 @@
+#!/bin/sh
+# Ocean OS GPU picker, called by modprobe instead of loading "nouveau" directly
+# (see /etc/modprobe.d/ocean-gpu.conf).
+#
+# The NVIDIA driver Ocean ships (nvidia-open) only supports GeForce GTX 16 /
+# RTX 20 and newer (PCI device id 0x1e00 and up). nvidia-utils blacklists the
+# open-source "nouveau" driver, which would leave older NVIDIA cards (GTX 10,
+# 900, 700 series and earlier) with no graphics driver at all. So:
+#   - a newer NVIDIA GPU is present  -> do not load nouveau (nvidia-open drives it)
+#   - only older NVIDIA GPUs         -> load nouveau, so the screen still works
+for d in /sys/bus/pci/devices/*; do
+    [ "$(cat "$d/vendor" 2>/dev/null)" = "0x10de" ] || continue
+    case "$(cat "$d/class" 2>/dev/null)" in 0x03*) ;; *) continue ;; esac
+    dev="$(cat "$d/device" 2>/dev/null)" || continue
+    if [ "$((dev))" -ge "$((0x1e00))" ]; then
+        exit 0
+    fi
+done
+exec /usr/bin/modprobe --ignore-install nouveau "$@"

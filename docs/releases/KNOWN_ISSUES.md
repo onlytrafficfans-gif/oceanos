@@ -20,3 +20,4 @@
 10. Web-app AI entries need the user's own accounts and subscriptions.
 11. The see-through dock and the top-right tray/clock have not been seen on a running Plasma. Panels cannot physically tilt, so the 3D tilt is drawn into the Apps icon. Open apps still appear on the dock while they run.
 12. Windows apps run through Wine: many work, many do not (for example modern Adobe apps and games with anti-cheat). No wireless screen casting or OneDrive in the file manager yet.
+13. Older NVIDIA cards (before GTX 16 / RTX 20) run on the open nouveau driver: the screen works but 3D and games are slow. Some older Broadcom Wi-Fi chips (needing the 'wl' driver) are not supported out of the box. 32-bit-only PCs cannot run Ocean OS.

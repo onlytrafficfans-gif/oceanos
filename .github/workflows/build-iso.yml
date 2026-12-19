@@ -38,6 +38,8 @@ jobs:
         run: python3 tests/test_desktop.py
       - name: Ocean Helper checks
         run: python3 tests/test_helper.py
+      - name: Older hardware checks
+        run: python3 tests/test_hardware.py
 
   build:
     needs: checks

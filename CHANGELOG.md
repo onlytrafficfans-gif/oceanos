@@ -4,6 +4,18 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Older hardware
+- Older NVIDIA cards (GTX 10 / 900 / 700 series and earlier) used to get no
+  graphics driver: nvidia-utils blacklists nouveau and nvidia-open only drives
+  GTX 16 / RTX 20 and newer. Now /etc/modprobe.d/nvidia-utils.conf overrides that
+  blacklist and /usr/lib/ocean/nouveau-if-older-nvidia (via an `install nouveau`
+  rule, also in the initramfs) loads nouveau only when no NVIDIA GPU with PCI id
+  0x1e00 or above is present. nouveau gives a working screen, not full speed.
+- Added printing and scanning drivers (gutenprint, foomatic-db, hplip, ipp-usb,
+  sane, sane-airscan, Skanpage), fingerprint login (fprintd), and video decoding
+  for older Intel graphics (libva-intel-driver).
+- tests/test_hardware.py (5 checks) added to CI.
+
 ### 2026-12-19: Brave is the main browser
 - Owner does not want Firefox. Brave (brave-bin from the AUR, a repackage of
   Brave's official Linux build) is built by build.sh and set as the default for

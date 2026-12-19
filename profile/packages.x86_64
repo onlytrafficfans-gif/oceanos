@@ -46,6 +46,7 @@ vulkan-icd-loader
 lib32-vulkan-icd-loader
 vulkan-tools
 intel-media-driver
+libva-intel-driver
 libva-utils
 mesa-utils
 
@@ -124,6 +125,15 @@ modemmanager
 bluez
 bluez-utils
 cups
+gutenprint
+foomatic-db-engine
+foomatic-db
+hplip
+ipp-usb
+sane
+sane-airscan
+skanpage
+fprintd
 system-config-printer
 power-profiles-daemon
 fwupd
