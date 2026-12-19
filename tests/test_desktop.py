@@ -29,7 +29,8 @@ class Desktop(unittest.TestCase):
                              ["ocean-home.desktop", "ocean-internet.desktop"], f)
             self.assertIn('addWidget("org.kde.plasma.trash")', s, f)
             self.assertIn('alignment = "right"', s, f)  # tray + clock top right
-            self.assertRegex(s, r'(panel|p)\.alignment = "left"')  # Apps button bottom-left corner
+            self.assertRegex(s, r'(panel|p)\.location = "left"')  # dock is a column on the left edge
+            self.assertRegex(s, r'(panel|p)\.alignment = "center"')  # centered top to bottom
 
     def test_home_and_internet_launchers_use_3d_icons(self):
         import configparser

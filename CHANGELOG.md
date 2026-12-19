@@ -7,7 +7,7 @@ All notable engineering changes to the Ocean OS build profile.
 ### 2026-12-19: Clean desktop and 3D Apps button
 - New users get an empty desktop: removed /etc/skel/Desktop/ocean-ai-setup.desktop
   (AI Setup stays in the app menu). The live USB keeps its "Install Ocean OS" icon.
-- Default dock (and the Ocean Look "dock" layout), in the bottom-left corner, holds only a tilted 3D
+- Default dock (and the Ocean Look "dock" layout), a column on the left edge centered top to bottom, holds a tilted 3D
   **Apps** button (`ocean-apps`, the Ocean logo leaned back in perspective, no
   shadow, made by tools/icons/make_tilted_apps_icon.py) plus apps that are open.
   Pinned beside it: Home (ocean-home.desktop, opens Dolphin), Internet
