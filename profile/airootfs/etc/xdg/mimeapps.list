@@ -1,0 +1,7 @@
+[Default Applications]
+application/x-ms-dos-executable=ocean-helper.desktop
+application/x-msdownload=ocean-helper.desktop
+application/vnd.microsoft.portable-executable=ocean-helper.desktop
+application/x-msi=ocean-helper.desktop
+application/x-ms-installer=ocean-helper.desktop
+application/x-msdos-program=ocean-helper.desktop

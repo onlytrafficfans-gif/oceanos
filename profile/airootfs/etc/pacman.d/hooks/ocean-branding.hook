@@ -1,0 +1,19 @@
+# Keeps the Ocean names of the built-in apps after those packages are updated.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = dolphin
+Target = systemsettings
+Target = discover
+Target = konsole
+Target = kdeconnect
+Target = spectacle
+Target = kate
+Target = kcalc
+Target = plasma-systemmonitor
+
+[Action]
+Description = Applying Ocean OS app names...
+When = PostTransaction
+Exec = /usr/lib/ocean/ocean-brand-apps

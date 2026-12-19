@@ -1,0 +1,30 @@
+#!/bin/sh
+# Ocean OS: give the built-in apps their Ocean names in the app menu.
+# Only the Name= shown in menus changes; the apps themselves are untouched.
+# Runs at ISO build and again after each update of these packages (pacman hook),
+# because an update puts the original .desktop file back.
+dir=/usr/share/applications
+while IFS='|' read -r file name; do
+    [ -n "$file" ] || continue
+    f="$dir/$file"
+    [ -f "$f" ] || continue
+    # Replace the English name and drop translated names inside [Desktop Entry]
+    # only (the "Name" of right-click actions stays as it is).
+    awk -v n="$name" '
+        /^\[/ { inmain = ($0 == "[Desktop Entry]") }
+        inmain && /^Name=/ { print "Name=" n; next }
+        inmain && /^Name\[/ { next }
+        { print }
+    ' "$f" > "$f.ocean" && mv -f "$f.ocean" "$f"
+done <<'MAP'
+org.kde.dolphin.desktop|Ocean Files
+systemsettings.desktop|Ocean Settings
+org.kde.discover.desktop|Ocean Store
+org.kde.konsole.desktop|Ocean Terminal
+org.kde.kdeconnect.app.desktop|Ocean Connect
+org.kde.spectacle.desktop|Ocean Screenshot
+org.kde.kate.desktop|Ocean Text Editor
+org.kde.kcalc.desktop|Ocean Calculator
+org.kde.plasma-systemmonitor.desktop|Ocean System Monitor
+MAP
+exit 0

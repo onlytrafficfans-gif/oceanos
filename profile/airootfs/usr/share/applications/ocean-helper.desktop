@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Helper
+GenericName=Windows App Helper
+Comment=Find the Ocean OS version of a Windows app, or try it with Wine
+Exec=ocean-helper %f
+Icon=ocean-helper
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-installer;application/x-msdos-program;
+Categories=System;Utility;Qt;KDE;
+Keywords=windows;exe;msi;wine;install;alternative;
+Terminal=false

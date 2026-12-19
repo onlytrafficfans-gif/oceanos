@@ -4,6 +4,25 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Ocean Helper and Ocean app names
+- **Ocean Helper** (/usr/bin/ocean-helper, PyQt6, runs as the user, never root):
+  opens when a Windows installer (.exe/.msi) is double-clicked (default handler
+  in /etc/xdg/mimeapps.list). It matches the file name against
+  /usr/share/ocean/helper/windows-apps.json (50 common apps) and offers the app
+  Ocean OS already has, a search in Ocean Store, the web version, or "Try the
+  Windows version with Wine" behind a confirmation whose default is Cancel.
+  It never installs anything by itself. Adobe entries say plainly that Adobe
+  apps do not run on Linux.
+- Built-in apps renamed in the menu: Ocean Files, Ocean Settings, Ocean Store,
+  Ocean Terminal, Ocean Connect, Ocean Screenshot, Ocean Text Editor, Ocean
+  Calculator, Ocean System Monitor. Done by /usr/lib/ocean/ocean-brand-apps,
+  re-applied by a pacman hook after updates.
+- Polar browser: not included. It is Mac and Windows only (polarbrowser.com/about,
+  checked 2026-12-19). Firefox stays the default browser; Ocean Helper points
+  Polar installers to Firefox.
+- tests/test_helper.py (7 checks) added to CI. The Ocean Helper window has not
+  been drawn on a screen yet (no display in the build container).
+
 ### 2026-12-19: Zorin OS Pro feature gap closed (apps and layouts)
 - Compared against zorin.com/a/pro and the Zorin OS 18 release notes.
 - Added: libreoffice-fresh (opens Word/Excel/PowerPoint files), Wine with

@@ -1,0 +1,171 @@
+#!/usr/bin/python3 -I
+"""Ocean Helper - opened when you double-click a Windows installer (.exe/.msi).
+
+Tells you whether Ocean OS already has the app, where to get the Linux version,
+or offers to try the Windows version with Wine. Runs as the logged-in user,
+never as root, and never installs anything by itself.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/ocean-helper")
+from oceanhelper.match import WINDOWS_EXT, find, load  # noqa: E402
+
+from PyQt6.QtCore import Qt  # noqa: E402
+from PyQt6.QtGui import QIcon  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QApplication, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox,
+    QPushButton, QVBoxLayout, QWidget,
+)
+
+STYLE = """
+QWidget { font-size: 10.5pt; }
+#title { font-size: 18pt; font-weight: 700; }
+#file { color: palette(placeholder-text); }
+#card { background: palette(alternate-base); border-radius: 14px; }
+#appname { font-size: 14pt; font-weight: 600; }
+QPushButton { border-radius: 10px; padding: 9px 18px; }
+QPushButton#primary { background: #d1a64c; color: #111; font-weight: 600; }
+"""
+
+
+def start(cmd: list[str]) -> bool:
+    if not shutil.which(cmd[0]):
+        return False
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return True
+
+
+class Helper(QWidget):
+    def __init__(self, path: str | None):
+        super().__init__()
+        self.setWindowTitle("Ocean Helper")
+        self.setWindowIcon(QIcon.fromTheme("ocean-helper", QIcon.fromTheme("ocean-logo")))
+        self.setStyleSheet(STYLE)
+        self.resize(620, 380)
+        self.v = QVBoxLayout(self)
+        self.v.setContentsMargins(26, 22, 26, 22)
+        head = QHBoxLayout()
+        logo = QLabel()
+        logo.setPixmap(QIcon.fromTheme("ocean-logo").pixmap(48, 48))
+        head.addWidget(logo)
+        head.addWidget(QLabel("Ocean Helper", objectName="title"))
+        head.addStretch()
+        self.v.addLayout(head)
+        try:
+            self.apps = load()
+        except (OSError, ValueError) as e:
+            QMessageBox.critical(self, "Ocean Helper", f"The app list could not be read:\n{e}")
+            self.apps = []
+        self.body = QVBoxLayout()
+        self.v.addLayout(self.body)
+        self.v.addStretch()
+        if path:
+            self.show_for(path)
+        else:
+            self.show_start()
+
+    def clear(self):
+        while self.body.count():
+            item = self.body.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+    def show_start(self):
+        self.clear()
+        t = QLabel("Got a Windows installer (.exe or .msi)? Open it here to see whether "
+                   "Ocean OS already has the app, where to get the Linux version, or "
+                   "try it with Wine.", wordWrap=True)
+        self.body.addWidget(t)
+        b = QPushButton("Choose a Windows installer…", objectName="primary")
+        b.clicked.connect(self.pick)
+        self.body.addWidget(b, alignment=Qt.AlignmentFlag.AlignLeft)
+
+    def pick(self):
+        f, _ = QFileDialog.getOpenFileName(self, "Choose a Windows installer", os.path.expanduser("~/Downloads"),
+                                           "Windows programs (*.exe *.msi *.msix *.appx *.bat)")
+        if f:
+            self.show_for(f)
+
+    def show_for(self, path: str):
+        self.clear()
+        self.path = path
+        m = find(path, self.apps)
+        self.body.addWidget(QLabel(os.path.basename(path), objectName="file"))
+        card = QFrame(objectName="card")
+        cv = QVBoxLayout(card)
+        cv.setContentsMargins(18, 16, 18, 16)
+        if m.kind == "unknown":
+            cv.addWidget(QLabel("Unknown Windows app", objectName="appname"))
+        else:
+            cv.addWidget(QLabel(m.name, objectName="appname"))
+            if m.use:
+                cv.addWidget(QLabel(f"On Ocean OS: <b>{m.use}</b>"))
+        cv.addWidget(QLabel(m.note, wordWrap=True))
+        self.body.addWidget(card)
+
+        row = QHBoxLayout()
+        if m.kind == "installed":
+            b = QPushButton(f"Open {m.use}", objectName="primary")
+            b.clicked.connect(lambda: self.run(["kioclient", "exec", f"/usr/share/applications/{m.target}"]))
+            row.addWidget(b)
+        elif m.kind in ("store", "unknown"):
+            b = QPushButton("Find it in Ocean Store", objectName="primary")
+            b.clicked.connect(lambda: self.run(["plasma-discover", "--search", m.target]))
+            row.addWidget(b)
+        elif m.kind == "web":
+            b = QPushButton(f"Open {m.use}", objectName="primary")
+            b.clicked.connect(lambda: self.run(["xdg-open", m.target]))
+            row.addWidget(b)
+        if m.kind != "none" and path.lower().endswith(WINDOWS_EXT):
+            w = QPushButton("Try the Windows version with Wine")
+            w.clicked.connect(self.wine)
+            row.addWidget(w)
+        row.addStretch()
+        close = QPushButton("Close")
+        close.clicked.connect(self.close)
+        row.addWidget(close)
+        self.body.addLayout(row)
+
+    def run(self, cmd: list[str]):
+        if start(cmd):
+            self.close()
+        else:
+            QMessageBox.warning(self, "Ocean Helper", f"{cmd[0]} is not installed, so this could not be opened.")
+
+    def wine(self):
+        ok = QMessageBox.question(
+            self, "Try with Wine",
+            "Wine runs many Windows apps, but not all of them, and some only partly work.\n\n"
+            "Only run programs you trust: Windows programs can still read your files.\n\nTry it now?",
+            QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Yes,
+            QMessageBox.StandardButton.Cancel)
+        if ok != QMessageBox.StandardButton.Yes:
+            return
+        if self.path.lower().endswith(".msi"):
+            cmd = ["wine", "msiexec", "/i", self.path]
+        else:
+            cmd = ["wine", "start", "/unix", self.path]
+        if not start(cmd):
+            QMessageBox.warning(self, "Ocean Helper", "Wine is not installed.")
+        else:
+            self.close()
+
+
+def main():
+    if os.geteuid() == 0:
+        sys.exit("Ocean Helper does not run as root.")
+    app = QApplication(sys.argv)
+    app.setApplicationName("Ocean Helper")
+    app.setDesktopFileName("ocean-helper")
+    w = Helper(sys.argv[1] if len(sys.argv) > 1 else None)
+    w.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
