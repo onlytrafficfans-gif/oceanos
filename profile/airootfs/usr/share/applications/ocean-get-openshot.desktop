@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenShot
+Comment=Simple video editor (downloads the first time you open it)
+Exec=ocean-get openshot
+Icon=ocean-app-openshot
+Categories=AudioVideo;Video;
+Terminal=false

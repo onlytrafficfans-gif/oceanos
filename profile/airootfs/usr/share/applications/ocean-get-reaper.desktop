@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=REAPER
+Comment=Professional music studio (60-day trial) (downloads the first time you open it)
+Exec=ocean-get reaper
+Icon=ocean-app-reaper
+Categories=AudioVideo;Audio;
+Terminal=false

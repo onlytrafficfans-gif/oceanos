@@ -152,7 +152,7 @@ class Profile(unittest.TestCase):
     def test_packages_and_permissions(self):
         pk = set(l.strip() for l in open(os.path.join(ROOT, "..", "packages.x86_64"))
                  if l.strip() and not l.startswith("#"))
-        for p in ("openshot", "flowblade", "gparted", "impression", "bleachbit", "code",
+        for p in ("flowblade", "gparted", "impression", "bleachbit", "code",
                   "docker", "github-cli", "android-tools", "kdeconnect", "flatpak"):
             self.assertIn(p, pk)
         prof = open(os.path.join(ROOT, "..", "profiledef.sh")).read()

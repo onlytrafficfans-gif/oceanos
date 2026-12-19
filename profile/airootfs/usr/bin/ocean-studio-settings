@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Ocean Studio Settings - make the Studio yours.
+
+Tabs: Apps (show or hide each studio app), Layers (order and hide the Video /
+Music & audio / Photo & design / 3D / More sections), Audio (latency and
+sample rate), Open with (which app opens videos, songs, photos...), Get more
+(extra studio apps downloaded on request) and Health (checks for crackle-free
+audio, with fixes). Every change is for your account only and can be undone.
+The window never runs as root.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/usr/lib/ocean-studio")
+from oceanstudio import core  # noqa: E402
+
+from PyQt6.QtCore import Qt  # noqa: E402
+from PyQt6.QtGui import QIcon  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QApplication, QComboBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
+    QMessageBox, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget, QGridLayout,
+    QButtonGroup, QRadioButton,
+)
+
+GET_CATALOG = Path("/usr/share/ocean/get/apps.json")
+STUDIO_GET = ["waveform", "prowave", "reaper", "bitwig", "natron", "upscayl", "cardinal",
+              "davinci-resolve", "studio-pro", "losslesscut", "ltx-desktop", "fl-studio"]
+
+
+def run_all(cmds):
+    """Run commands; return the first error text or ''."""
+    for c in cmds:
+        try:
+            r = subprocess.run(c, capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.SubprocessError) as e:
+            return f"{' '.join(c)}: {e}"
+        if r.returncode != 0:
+            return (r.stderr or r.stdout or f"{c[0]} failed").strip()
+    return ""
+
+
+def refresh_menu():
+    subprocess.run(["kbuildsycoca6"], capture_output=True)
+
+
+class Studio(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Ocean Studio Settings")
+        self.setWindowIcon(QIcon.fromTheme("ocean-studio"))
+        self.resize(760, 600)
+        self.settings = core.load_settings()
+        self.apps = core.scan_apps()
+        tabs = QTabWidget()
+        tabs.addTab(self.apps_tab(), "Apps")
+        tabs.addTab(self.layers_tab(), "Layers")
+        tabs.addTab(self.audio_tab(), "Audio")
+        tabs.addTab(self.defaults_tab(), "Open with")
+        tabs.addTab(self.get_tab(), "Get more")
+        tabs.addTab(self.health_tab(), "Health")
+        lay = QVBoxLayout(self)
+        title = QLabel("<h2>Ocean Studio</h2>Choose what your Studio shows, how it sounds and "
+                       "which apps open your files. Changes are for your account only.")
+        title.setWordWrap(True)
+        lay.addWidget(title)
+        lay.addWidget(tabs)
+
+    # ---------------------------------------------------------------- apps
+    def apps_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.addWidget(QLabel("Untick an app to hide it from the Studio menu. It stays installed."))
+        self.app_list = QListWidget()
+        names = {l[0]: l[2] for l in core.LAYERS}
+        cur = None
+        for a in self.apps:
+            if a["layer"] != cur:
+                cur = a["layer"]
+                h = QListWidgetItem(names[cur].upper())
+                h.setFlags(Qt.ItemFlag.NoItemFlags)
+                self.app_list.addItem(h)
+            it = QListWidgetItem(QIcon.fromTheme(a["icon"]), "   " + a["name"])
+            it.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)
+            it.setCheckState(Qt.CheckState.Checked if a["visible"] else Qt.CheckState.Unchecked)
+            it.setData(Qt.ItemDataRole.UserRole, a)
+            self.app_list.addItem(it)
+        self.app_list.itemChanged.connect(self.app_toggled)
+        v.addWidget(self.app_list)
+        return w
+
+    def app_toggled(self, it):
+        a = it.data(Qt.ItemDataRole.UserRole)
+        if not a:
+            return
+        show = it.checkState() == Qt.CheckState.Checked
+        try:
+            core.set_app_visible(a, show)
+        except PermissionError as e:
+            QMessageBox.information(self, "Ocean Studio", str(e))
+            return
+        refresh_menu()
+
+    # ---------------------------------------------------------------- layers
+    def layers_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.addWidget(QLabel("Drag to change the order of the Studio sections. "
+                           "Untick a section to hide it."))
+        self.layer_list = QListWidget()
+        self.layer_list.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        names = {l[0]: l[2] for l in core.LAYERS}
+        for lid in self.settings["order"]:
+            it = QListWidgetItem(names[lid])
+            it.setData(Qt.ItemDataRole.UserRole, lid)
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsDragEnabled)
+            it.setCheckState(Qt.CheckState.Unchecked if lid in self.settings["hidden_layers"]
+                             else Qt.CheckState.Checked)
+            self.layer_list.addItem(it)
+        v.addWidget(self.layer_list)
+        b = QPushButton("Save layer order")
+        b.clicked.connect(self.save_layers)
+        v.addWidget(b, alignment=Qt.AlignmentFlag.AlignRight)
+        return w
+
+    def save_layers(self):
+        order, hidden = [], []
+        for i in range(self.layer_list.count()):
+            it = self.layer_list.item(i)
+            lid = it.data(Qt.ItemDataRole.UserRole)
+            order.append(lid)
+            if it.checkState() != Qt.CheckState.Checked:
+                hidden.append(lid)
+        self.settings.update(order=order, hidden_layers=hidden)
+        core.save_settings(self.settings)
+        core.write_menu(order, hidden)
+        refresh_menu()
+        QMessageBox.information(self, "Ocean Studio", "Saved. The Studio menu now uses this order.")
+
+    # ---------------------------------------------------------------- audio
+    def audio_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.addWidget(QLabel("Lower latency means less delay when you play or sing, but needs a "
+                           "faster computer. If you hear crackles, pick a safer setting."))
+        self.preset_group = QButtonGroup(w)
+        for key, (q, text) in core.AUDIO_PRESETS.items():
+            rb = QRadioButton(f"{text}   ({core.latency_ms(q, self.settings['rate'])} ms)")
+            rb.setProperty("preset", key)
+            rb.setChecked(key == self.settings["audio_preset"])
+            self.preset_group.addButton(rb)
+            v.addWidget(rb)
+        h = QHBoxLayout()
+        h.addWidget(QLabel("Sample rate:"))
+        self.rate = QComboBox()
+        for r in core.RATES:
+            self.rate.addItem(f"{r / 1000:g} kHz", r)
+        self.rate.setCurrentIndex(core.RATES.index(self.settings["rate"]))
+        self.rate.currentIndexChanged.connect(self.relabel_presets)
+        h.addWidget(self.rate)
+        h.addStretch()
+        v.addLayout(h)
+        row = QHBoxLayout()
+        apply_b = QPushButton("Apply")
+        apply_b.clicked.connect(self.apply_audio)
+        reset_b = QPushButton("Back to defaults")
+        reset_b.clicked.connect(self.reset_audio)
+        row.addStretch()
+        row.addWidget(reset_b)
+        row.addWidget(apply_b)
+        v.addLayout(row)
+        v.addStretch()
+        return w
+
+    def relabel_presets(self):
+        rate = self.rate.currentData()
+        for rb in self.preset_group.buttons():
+            q, text = core.AUDIO_PRESETS[rb.property("preset")]
+            rb.setText(f"{text}   ({core.latency_ms(q, rate)} ms)")
+
+    def apply_audio(self):
+        preset = self.preset_group.checkedButton().property("preset")
+        rate = self.rate.currentData()
+        core.write_audio(preset, rate)
+        self.settings.update(audio_preset=preset, rate=rate)
+        core.save_settings(self.settings)
+        err = run_all(core.live_audio_commands(preset, rate))
+        msg = "Applied now and saved for next time." if not err else \
+            f"Saved for next time. It could not be applied right now:\n{err}"
+        QMessageBox.information(self, "Ocean Studio", msg)
+
+    def reset_audio(self):
+        err = run_all(core.reset_audio())
+        self.settings.update(audio_preset="safe", rate=48000)
+        core.save_settings(self.settings)
+        QMessageBox.information(self, "Ocean Studio", "Back to the standard sound settings."
+                                + (f"\n{err}" if err else ""))
+
+    # ---------------------------------------------------------------- defaults
+    def defaults_tab(self):
+        w = QWidget()
+        g = QGridLayout(w)
+        g.addWidget(QLabel("Pick which app opens each kind of file when you double-click it."), 0, 0, 1, 3)
+        row = 1
+        for group, label in core.MIME_LABELS.items():
+            choices = core.apps_for_mime(group, self.apps)
+            if not choices:
+                continue
+            g.addWidget(QLabel(label), row, 0)
+            combo = QComboBox()
+            for a in choices:
+                combo.addItem(QIcon.fromTheme(a["icon"]), a["name"], a["id"])
+            g.addWidget(combo, row, 1)
+            b = QPushButton("Use")
+            b.clicked.connect(lambda _=False, gr=group, c=combo: self.set_default(gr, c.currentData()))
+            g.addWidget(b, row, 2)
+            row += 1
+        g.setRowStretch(row, 1)
+        return w
+
+    def set_default(self, group, desktop_id):
+        err = run_all(core.default_commands(group, desktop_id))
+        QMessageBox.information(self, "Ocean Studio", err or "Done.")
+
+    # ---------------------------------------------------------------- get more
+    def get_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.addWidget(QLabel("Extra studio apps that are downloaded only when you ask. Paid apps "
+                           "(Reaper, Bitwig) run as a trial until you buy a license from their maker."))
+        try:
+            cat = json.loads(GET_CATALOG.read_text())["apps"]
+        except (OSError, ValueError, KeyError):
+            cat = {}
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        inner = QWidget()
+        iv = QVBoxLayout(inner)
+        for key in STUDIO_GET:
+            if key not in cat:
+                continue
+            a = cat[key]
+            h = QHBoxLayout()
+            lab = QLabel(f"<b>{a['name']}</b><br><small>{a.get('note', '')}</small>")
+            lab.setWordWrap(True)
+            h.addWidget(lab, 1)
+            b = QPushButton("Open" if a["kind"] != "page" else "Download page")
+            b.clicked.connect(lambda _=False, k=key: subprocess.Popen(["ocean-get", k]))
+            h.addWidget(b)
+            iv.addLayout(h)
+        iv.addStretch()
+        area.setWidget(inner)
+        v.addWidget(area)
+        return w
+
+    # ---------------------------------------------------------------- health
+    def health_tab(self):
+        self.health_page = QWidget()
+        self.health_outer = QVBoxLayout(self.health_page)
+        self.health_inner = None
+        self.fill_health()
+        return self.health_page
+
+    def fill_health(self):
+        if self.health_inner is not None:
+            self.health_outer.removeWidget(self.health_inner)
+            self.health_inner.deleteLater()
+        self.health_inner = QWidget()
+        box = QVBoxLayout(self.health_inner)
+        box.addWidget(QLabel("Things that keep recording and playback smooth:"))
+        for key, ok, text, fix in core.health():
+            h = QHBoxLayout()
+            h.addWidget(QLabel(("\u2714  " if ok else "\u2716  ") + text), 1)
+            if fix:
+                b = QPushButton(core.FIX_LABELS[fix])
+                if fix == "relogin":
+                    b.setEnabled(False)
+                b.clicked.connect(lambda _=False, f=fix: self.do_fix(f))
+                h.addWidget(b)
+            box.addLayout(h)
+        again = QPushButton("Check again")
+        again.clicked.connect(self.fill_health)
+        box.addWidget(again, alignment=Qt.AlignmentFlag.AlignRight)
+        box.addStretch()
+        self.health_outer.addWidget(self.health_inner)
+
+    def do_fix(self, fix):
+        err = run_all(core.FIX_COMMANDS[fix])
+        note = "\nLog out and back in for the group to take effect." if fix == "realtime-group" and not err else ""
+        QMessageBox.information(self, "Ocean Studio", (err or "Done.") + note)
+        self.fill_health()
+
+
+def main():
+    if os.geteuid() == 0:
+        print("Ocean Studio Settings changes your own settings; don't run it as root.", file=sys.stderr)
+        return 1
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-studio-settings")
+    w = Studio()
+    w.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

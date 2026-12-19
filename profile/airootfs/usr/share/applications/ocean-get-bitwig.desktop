@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bitwig Studio
+Comment=Music production and performance (paid) (downloads the first time you open it)
+Exec=ocean-get bitwig
+Icon=ocean-app-bitwig
+Categories=AudioVideo;Audio;
+Terminal=false

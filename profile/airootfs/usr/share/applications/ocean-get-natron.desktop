@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Natron
+Comment=Visual effects and compositing (downloads the first time you open it)
+Exec=ocean-get natron
+Icon=ocean-app-natron
+Categories=AudioVideo;Video;
+Terminal=false

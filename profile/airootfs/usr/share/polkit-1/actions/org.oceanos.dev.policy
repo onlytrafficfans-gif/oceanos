@@ -4,8 +4,8 @@
 <policyconfig>
   <vendor>Ocean OS</vendor>
   <action id="org.oceanos.dev.manage">
-    <description>Change developer settings (Docker, SSH, file watches, developer tools)</description>
-    <message>Developer Mode needs your password to change a system setting.</message>
+    <description>Change developer or studio settings (Docker, SSH, file watches, developer tools, low-latency audio)</description>
+    <message>Ocean needs your password to change a system setting.</message>
     <icon_name>ocean-devmode</icon_name>
     <defaults>
       <allow_any>no</allow_any>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Upscayl
+Comment=Make pictures bigger and sharper with AI (downloads the first time you open it)
+Exec=ocean-get upscayl
+Icon=ocean-app-upscayl
+Categories=Graphics;
+Terminal=false

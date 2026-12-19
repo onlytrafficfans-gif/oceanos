@@ -42,6 +42,7 @@ file_permissions=(
   ["/usr/bin/ocean-get"]="0:0:755"
   ["/usr/bin/ocean-keys"]="0:0:755"
   ["/usr/bin/ocean-developer"]="0:0:755"
+  ["/usr/bin/ocean-studio-settings"]="0:0:755"
   ["/usr/lib/ocean/ocean-dev-helper"]="0:0:755"
   ["/usr/lib/ocean/ocean-preinstall-apps"]="0:0:755"
   ["/usr/lib/ocean/ocean-gh-appimage"]="0:0:755"

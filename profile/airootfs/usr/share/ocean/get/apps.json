@@ -100,6 +100,42 @@
       "file": "Pro-Wave.AppImage",
       "system_path": "/opt/ocean-apps/prowave/Pro-Wave.AppImage",
       "note": "Pro Wave is a free, open-source (GPL-3) music studio in the style of Logic Pro. It is early software (alpha): keep backups of your projects. Ocean installs it automatically once the computer is online."
+    },
+    "openshot": {
+      "name": "OpenShot",
+      "kind": "flatpak",
+      "flatpak": "org.openshot.OpenShot",
+      "note": "OpenShot is a simple, free video editor. It isn't in Arch's own software list, so Ocean gets the official version from Flathub the first time you open it."
+    },
+    "reaper": {
+      "name": "REAPER",
+      "kind": "flatpak",
+      "flatpak": "fm.reaper.Reaper",
+      "note": "REAPER is a professional music studio (DAW). It is paid software: you can try it in full for 60 days, then Cockos asks you to buy a license on reaper.fm. Ocean downloads it from Flathub."
+    },
+    "bitwig": {
+      "name": "Bitwig Studio",
+      "kind": "flatpak",
+      "flatpak": "com.bitwig.BitwigStudio",
+      "note": "Bitwig Studio is a professional music studio for producing and performing. It is paid software that runs as a limited demo until you sign in with a Bitwig license. Ocean downloads it from Flathub."
+    },
+    "natron": {
+      "name": "Natron",
+      "kind": "flatpak",
+      "flatpak": "fr.natron.Natron",
+      "note": "Natron is a free node-based compositor for visual effects (green screen, tracking, layering shots), similar to Nuke. Ocean downloads it from Flathub."
+    },
+    "upscayl": {
+      "name": "Upscayl",
+      "kind": "flatpak",
+      "flatpak": "org.upscayl.Upscayl",
+      "note": "Upscayl makes small or blurry pictures bigger and sharper with AI, on your own computer (no upload). It needs a graphics card with Vulkan. Ocean downloads it from Flathub."
+    },
+    "cardinal": {
+      "name": "Cardinal",
+      "kind": "flatpak",
+      "flatpak": "studio.kx.distrho.Cardinal",
+      "note": "Cardinal is a free modular synthesizer with hundreds of modules (based on VCV Rack). Ocean downloads it from Flathub."
     }
   }
 }

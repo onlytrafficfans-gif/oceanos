@@ -7,6 +7,8 @@ action org.oceanos.dev.manage). It can ONLY do these things:
   ssh on|off           start the SSH server and open it in the firewall / undo
   watches on|off       raise / reset the file-watch limit (for big code projects)
   install <names...>   install developer packages from a fixed list (pacman)
+  realtime-group on|off  add / remove the person who asked to the 'realtime'
+                       group (low-latency audio for Ocean Studio)
 
 The user is taken from PKEXEC_UID, never from an argument. It never disables
 the firewall, AppArmor or any other protection, and never reboots.
@@ -80,6 +82,10 @@ def main(argv):
         on = onoff(args[0] if args else "")
         user = asking_user()
         run(["gpasswd", "-a" if on else "-d", user, "docker"])
+    elif cmd == "realtime-group":
+        on = onoff(args[0] if args else "")
+        user = asking_user()
+        run(["gpasswd", "-a" if on else "-d", user, "realtime"])
     elif cmd == "ssh":
         on = onoff(args[0] if args else "")
         run(["systemctl", "enable" if on else "disable", "--now", "sshd.service"])

@@ -167,11 +167,20 @@ mypaint
 scribus
 fontforge
 imagemagick
+# Studio extras (Ocean Studio): panoramas, HDR, filters, quick edits, design fonts
+hugin
+luminance-hdr
+gmic
+krita-plugin-gmic
+pinta
+ttf-roboto
+ttf-liberation
+adobe-source-sans-fonts
+adobe-source-serif-fonts
 
 # ---- Creative studio: video, streaming, animation & 3D ---------------------
 kdenlive
 shotcut
-openshot
 flowblade
 obs-studio
 handbrake
@@ -179,6 +188,14 @@ synfigstudio
 blender
 freecad
 godot
+# Studio extras (Ocean Studio): animation, effects, subtitles, video files, 3D
+glaxnimate
+opentoonz
+frei0r-plugins
+subtitlecomposer
+mkvtoolnix-gui
+openscad
+meshlab
 
 # ---- Creative studio: music & audio production -----------------------------
 audacity
@@ -192,6 +209,21 @@ zynaddsubfx
 qpwgraph
 easyeffects
 realtime-privileges
+# Studio extras (Ocean Studio): more DAWs, instruments, effect plugins, sounds
+qtractor
+rosegarden
+sonic-pi
+lsp-plugins
+x42-plugins
+calf
+dragonfly-reverb
+guitarix
+geonkick
+drumgizmo
+sfizz
+fluidsynth
+soundfont-fluid
+noise-suppression-for-voice
 
 # ---- AI: local models + tools (see ocean-ai-setup for the rest) -------------
 ollama

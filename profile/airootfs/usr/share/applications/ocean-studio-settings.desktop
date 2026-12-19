@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Studio Settings
+Comment=Show or hide studio apps, order the Studio menu, audio latency, default apps
+Exec=ocean-studio-settings
+Icon=ocean-studio
+Categories=AudioVideo;Settings;
+Keywords=studio;audio;latency;pipewire;menu;customize;
+Terminal=false
