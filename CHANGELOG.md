@@ -6,8 +6,9 @@ All notable engineering changes to the Ocean OS build profile.
 
 ### 2026-12-19: Ocean icons
 - New **Ocean** icon theme (dark) and **Ocean-Light**, now the default. Drawn
-  for Ocean OS: teal folders with a sand shoreline for every standard place,
-  trash, and app tiles for Files, Terminal, Settings, Software, Text editor,
+  for Ocean OS in brushed silver and gold: silver folders with a gold back
+  and engraved emblems for every standard place, trash, and minimal gold and
+  silver line icons on graphite tiles for Files, Terminal, Settings, Software, Text editor,
   Calculator, System monitor, Images, Documents, Screenshot, Archives, Ocean
   Look and Ocean Shift. Anything not drawn falls back to Papirus.
 - Ocean Look switches between Ocean and Ocean-Light with dark/light mode.

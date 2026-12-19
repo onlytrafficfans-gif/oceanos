@@ -23,7 +23,7 @@ cols, cell, icon = 9, 150, 96
 rows = -(-len(SHOW) // cols)
 out = Image.new("RGB", (cols * cell + 40, 2 * (rows * cell + 70) + 20), "#ffffff")
 d = ImageDraw.Draw(out)
-for k, (bg, fg, title) in enumerate((("#0b1f26", "#d8eeea", "Ocean (dark)"), ("#eef4f3", "#1f3a40", "Ocean Light"))):
+for k, (bg, fg, title) in enumerate((("#0a0b0d", "#e6e8eb", "Ocean (dark)"), ("#eef4f3", "#1f3a40", "Ocean Light"))):
     top = 10 + k * (rows * cell + 70)
     d.rectangle([10, top, out.width - 10, top + rows * cell + 60], fill=bg)
     d.text((30, top + 14), title, fill=fg, font=font(22))

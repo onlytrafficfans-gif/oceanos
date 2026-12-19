@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-<defs>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fdfdfe"/><stop offset=".28" stop-color="#c3c9d1"/><stop offset=".5" stop-color="#868d97"/>
+<stop offset=".72" stop-color="#eef1f4"/><stop offset="1" stop-color="#979ea8"/></linearGradient>
+<linearGradient id="au" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fff4c8"/><stop offset=".3" stop-color="#e6bb5f"/><stop offset=".55" stop-color="#a27327"/>
+<stop offset=".76" stop-color="#f7da91"/><stop offset="1" stop-color="#b6862e"/></linearGradient>
+<linearGradient id="brush" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>
 </defs>
-<path d="M6 15a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#0f766e"/>
-<rect x="10" y="17" width="44" height="18" rx="2" fill="#f0fdfa" opacity=".92"/>
-<path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="url(#f)"/>
-<path d="M6 45c9-4 17 4 26 0s17-4 26 0v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#e8c08c" opacity=".95"/>
-<path d="M28.5 27.5a1 1 0 0 1 1.5-.9l9.5 5.6a1 1 0 0 1 0 1.7L30 39.5a1 1 0 0 1-1.5-.9z" fill="#f0fdfa"/>
+<path d="M6 15a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="url(#au)"/>
+<path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="url(#ag)"/>
+<path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="url(#brush)"/>
+<path d="M10 20.6h44" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>
+<path d="M29 30v12l10-6z" fill="none" stroke="#24282d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/>
 </svg>

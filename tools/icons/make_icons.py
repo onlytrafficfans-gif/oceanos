@@ -15,128 +15,104 @@ import shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ICONS = os.path.join(ROOT, "profile/airootfs/usr/share/icons")
 
-TEAL, TEAL_L, TEAL_D, SAND, FOAM = "#14b8a6", "#2dd4bf", "#0f766e", "#e8c08c", "#f0fdfa"
+# Look: brushed silver and gold, minimal line glyphs on graphite (round 2,
+# 2026-12-19, the person asked for "metallic silver and gold" in a clean,
+# Tesla-like minimal style). Ocean's gold matches the gold logo.
+METALS = """<linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fdfdfe"/><stop offset=".28" stop-color="#c3c9d1"/><stop offset=".5" stop-color="#868d97"/>
+<stop offset=".72" stop-color="#eef1f4"/><stop offset="1" stop-color="#979ea8"/></linearGradient>
+<linearGradient id="au" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fff4c8"/><stop offset=".3" stop-color="#e6bb5f"/><stop offset=".55" stop-color="#a27327"/>
+<stop offset=".76" stop-color="#f7da91"/><stop offset="1" stop-color="#b6862e"/></linearGradient>"""
+AG, AU = "url(#ag)", "url(#au)"
 
-# ------------------------------------------------------------------ app tile
-APP_BASE = f"""<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11414e"/><stop offset="1" stop-color="#071d24"/></linearGradient>
-<clipPath id="c"><rect x="4" y="4" width="56" height="56" rx="15"/></clipPath>
+APP_BASE = f"""<defs>{METALS}
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22262b"/><stop offset="1" stop-color="#060708"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
 <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bg)"/>
-<g clip-path="url(#c)">
-<path d="M4 50C16 44 26 56 38 50S56 45 60 48V60H4Z" fill="{TEAL}" opacity=".25"/>
-<path d="M4 54C18 49 28 59 40 54S56 51 60 53V60H4Z" fill="{TEAL}" opacity=".4"/>
-</g>
-<rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="none" stroke="{SAND}" stroke-opacity=".35"/>"""
+<rect x="4" y="4" width="56" height="56" rx="15" fill="url(#sheen)"/>
+<rect x="4.6" y="4.6" width="54.8" height="54.8" rx="14.4" fill="none" stroke="{AG}" stroke-width="1.2"/>"""
 
 
-def gear(cx, cy, r_out, r_in, teeth, hole):
+def L(d, metal=AU, w=2.6, extra=""):
+    return (f'<path d="{d}" fill="none" stroke="{metal}" stroke-width="{w}" '
+            f'stroke-linecap="round" stroke-linejoin="round"{extra}/>')
+
+
+def C(cx, cy, r, metal=AU, w=2.6):
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{metal}" stroke-width="{w}"/>'
+
+
+def gear(cx, cy, r_out, r_in, teeth):
     pts = []
     for i in range(teeth * 4):
         a = 2 * math.pi * i / (teeth * 4) - math.pi / 2
         r = r_out if (i % 4) in (1, 2) else r_in
         pts.append(f"{cx + r * math.cos(a):.2f},{cy + r * math.sin(a):.2f}")
-    return (f'<polygon points="{" ".join(pts)}" fill="{SAND}" stroke="{SAND}" stroke-width="1.5" stroke-linejoin="round"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="{hole}" fill="#0c3039"/>')
+    return "M" + " L".join(pts) + "Z"
 
 
-S = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
-PAGE = f'<path d="M20 14h18l8 8v24a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2z" fill="{FOAM}"/><path d="M38 14v8h8" fill="#bfe9e3"/>'
-
+PAGE = "M21 14h15l8 8v26H21z"
 APPS = {
-    "files": (f'<path d="M15 22a2.5 2.5 0 0 1 2.5-2.5h9l3 3h17a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 15 41z" fill="{SAND}"/>'
-              f'<path d="M15 27h34v14a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 15 41z" fill="#f3d3a6"/>'
-              f'<path d="M15 39c6-3 11 3 17 0s11-3 17 0" {S} stroke="{TEAL}" stroke-width="2.2"/>',
-              ["system-file-manager", "org.kde.dolphin", "dolphin"]),
-    "terminal": (f'<rect x="14" y="16" width="36" height="28" rx="5" fill="#04161b" stroke="{FOAM}" stroke-width="2.2"/>'
-                 f'<path d="M21 25l5 4.5-5 4.5" {S} stroke="{TEAL_L}" stroke-width="3"/>'
-                 f'<path d="M30 35h9" {S} stroke="{SAND}" stroke-width="3"/>',
-                 ["utilities-terminal", "org.kde.konsole", "konsole"]),
-    "settings": (gear(32, 30, 14, 10.5, 8, 4.8),
+    "files": (L("M16 21h10l3 3.5h19v20H16z", AG) + L("M16 29h32", AU), ["system-file-manager", "org.kde.dolphin", "dolphin"]),
+    "terminal": (L("M18 23l7 7-7 7", AU, 3) + L("M30 39h14", AG, 3), ["utilities-terminal", "org.kde.konsole", "konsole"]),
+    "settings": (L(gear(32, 32, 15, 11.5, 8), AU, 2.4) + C(32, 32, 5, AG, 2.4),
                  ["preferences-system", "systemsettings", "org.kde.systemsettings"]),
-    "store": (f'<path d="M18 24h28l-2.4 19a2.5 2.5 0 0 1-2.5 2.2H22.9a2.5 2.5 0 0 1-2.5-2.2z" fill="{TEAL_L}"/>'
-              f'<path d="M26 24v-2.5a6 6 0 0 1 12 0V24" {S} stroke="{FOAM}" stroke-width="2.6"/>'
-              f'<path d="M32 29v9M28 34.5l4 4 4-4" {S} stroke="#073b3a" stroke-width="2.6"/>',
+    "store": (L("M17 24h30l-3 22H20z", AG) + L("M25.5 24v-3a6.5 6.5 0 0 1 13 0v3", AG) + L("M32 29.5v10M27.5 35.5l4.5 4.5 4.5-4.5", AU),
               ["org.kde.discover", "plasmadiscover", "system-software-install"]),
-    "editor": (PAGE + "".join(f'<path d="M23 {y}h{w}" {S} stroke="{TEAL}" stroke-width="2.4"/>'
-                              for y, w in ((28, 18), (33, 18), (38, 11)))
-               + f'<path d="M44 33l-9 9-1.5 4.5 4.5-1.5 9-9z" fill="{SAND}" stroke="#7c5a2c" stroke-width="1"/>',
+    "editor": (L(PAGE, AG) + L("M36 14v8h8", AG) + L("M25.5 29h11M25.5 34.5h7", AU) + L("M45 34l-9.5 9.5-1.2 4 4-1.2 9.5-9.5z", AU, 2.2),
                ["accessories-text-editor", "org.kde.kate", "kate"]),
-    "calculator": (f'<rect x="19" y="13" width="26" height="34" rx="4.5" fill="{FOAM}"/>'
-                   f'<rect x="22.5" y="16.5" width="19" height="8" rx="2" fill="#0e4f5c"/>'
-                   + "".join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="{c}"/>'
-                             for y in (30, 36.5, 43) for x, c in ((26, TEAL), (32, TEAL), (38, SAND))),
+    "calculator": (L("M19 13h26v38H19z", AG) + L("M24 19h16v6H24z", AU, 2.2) + L("M24.5 34.5h6M27.5 31.5v6M34 34.5h6M24.5 43.5h6M34 42h6M34 45h6", AU, 2.2),
                    ["accessories-calculator", "org.kde.kcalc", "kcalc"]),
-    "monitor": (f'<rect x="13" y="16" width="38" height="28" rx="5" fill="#04161b" stroke="{FOAM}" stroke-width="2.2"/>'
-                f'<polyline points="17,31 24,31 27.5,23 32.5,38 36.5,27 39.5,31 47,31" {S} stroke="{TEAL_L}" stroke-width="3"/>',
-                ["utilities-system-monitor", "org.kde.plasma-systemmonitor"]),
-    "images": (f'<clipPath id="ph"><rect x="13" y="16" width="38" height="28" rx="5"/></clipPath>'
-               f'<rect x="13" y="16" width="38" height="28" rx="5" fill="{FOAM}"/>'
-               f'<g clip-path="url(#ph)"><path d="M11 46l12-14 8 8 6-6 16 13z" fill="{TEAL}"/>'
-               f'<path d="M11 46c8-3 14 2 21-1s14-2 21 0v4H11z" fill="{SAND}"/></g>'
-               f'<circle cx="41" cy="23.5" r="3.6" fill="{SAND}"/>',
+    "monitor": (L("M13 32h8l3.5-9 6 18 4.5-13 3.5 4H51", AU, 2.8) + L("M14 46h36", AG, 2), ["utilities-system-monitor", "org.kde.plasma-systemmonitor"]),
+    "images": (L("M13 17h38v30H13z", AG) + L("M14 44l11-12 8 8 5-5 12 10", AU) + C(41, 25.5, 3.5, AU, 2.4),
                ["org.kde.gwenview", "gwenview", "image-viewer"]),
-    "documents": (PAGE + "".join(f'<path d="M23 {y}h{w}" {S} stroke="{TEAL}" stroke-width="2.4"/>'
-                                 for y, w in ((24, 12), (29, 18), (34, 9)))
-                  + f'<circle cx="39" cy="38" r="6" fill="#0c3039" stroke="{SAND}" stroke-width="2.8"/>'
-                  f'<path d="M43.5 42.5l4 4" {S} stroke="{SAND}" stroke-width="3.2"/>',
+    "documents": (L(PAGE, AG) + L("M36 14v8h8", AG) + L("M25.5 27h9M25.5 32h6", AG, 2.2) + C(37, 37, 6, AU, 2.6) + L("M41.5 41.5l5 5", AU, 3),
                   ["org.kde.okular", "okular", "document-viewer"]),
-    "screenshot": ("".join(f'<path d="{d}" {S} stroke="{FOAM}" stroke-width="3"/>' for d in (
-                       "M15 23v-5h6", "M43 18h6v5", "M49 39v5h-6", "M21 44h-6v-5"))
-                   + f'<circle cx="32" cy="31" r="7" fill="{TEAL}"/><circle cx="32" cy="31" r="2.8" fill="{SAND}"/>',
+    "screenshot": (L("M14 22v-7h7M43 15h7v7M50 42v7h-7M21 49h-7v-7", AG, 2.8) + C(32, 32, 7.5, AU, 2.6) + '<circle cx="32" cy="32" r="2.2" fill="url(#au)"/>',
                    ["org.kde.spectacle", "spectacle", "applets-screenshooter"]),
-    "archive": (f'<rect x="17" y="23" width="30" height="22" rx="3" fill="{SAND}"/>'
-                f'<rect x="15" y="16" width="34" height="8.5" rx="2.5" fill="#f3d3a6"/>'
-                + "".join(f'<rect x="30.5" y="{y}" width="3" height="2.6" rx=".8" fill="#0e4f5c"/>' for y in (18, 24, 30, 36))
-                + f'<rect x="28.5" y="38" width="7" height="5" rx="1.5" fill="{TEAL}"/>',
+    "archive": (L("M15 16h34v8H15zM17.5 24v24h29V24", AG) + L("M32 26v3M32 32v3M32 38v3", AU, 2.4) + L("M29 44h6", AU, 2.6),
                 ["org.kde.ark", "ark", "utilities-file-archiver"]),
-    "ocean-look": (f'<circle cx="27" cy="26" r="9.5" fill="{TEAL_L}" opacity=".95"/>'
-                   f'<circle cx="37" cy="26" r="9.5" fill="{SAND}" opacity=".9"/>'
-                   f'<circle cx="32" cy="35" r="9.5" fill="{FOAM}" opacity=".85"/>',
-                   ["ocean-look"]),
-    "ocean-shift": (f'<path d="M19.5 27A13 13 0 0 1 42 22" {S} stroke="{TEAL_L}" stroke-width="3.6"/>'
-                    f'<path d="M43.5 15.5l-.5 8-7.6-2.4z" fill="{TEAL_L}"/>'
-                    f'<path d="M44.5 33A13 13 0 0 1 22 38" {S} stroke="{SAND}" stroke-width="3.6"/>'
-                    f'<path d="M20.5 44.5l.5-8 7.6 2.4z" fill="{SAND}"/>',
+    "ocean-look": (C(26.5, 27, 9.5, AU, 2.4) + C(37.5, 27, 9.5, AG, 2.4) + C(32, 37, 9.5, AU, 2.4), ["ocean-look"]),
+    "ocean-shift": (L("M18.5 28A14 14 0 0 1 44 21.5", AU, 3) + '<path d="M46 14l-.6 9.2-8.6-3z" fill="url(#au)"/>'
+                    + L("M45.5 36A14 14 0 0 1 20 42.5", AG, 3) + '<path d="M18 50l.6-9.2 8.6 3z" fill="url(#ag)"/>',
                     ["ocean-shift"]),
 }
 
 # ------------------------------------------------------------------ folders
-FOLDER = f"""<defs>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TEAL_L}"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+# Gold back panel, brushed-silver front, emblem engraved in graphite.
+FOLDER = f"""<defs>{METALS}
+<linearGradient id="brush" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>
 </defs>
-<path d="M6 15a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="{TEAL_D}"/>
-<rect x="10" y="17" width="44" height="18" rx="2" fill="{FOAM}" opacity=".92"/>
-<path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="url(#f)"/>
-<path d="M6 45c9-4 17 4 26 0s17-4 26 0v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="{SAND}" opacity=".95"/>"""
-E = f'fill="none" stroke="{FOAM}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"'
+<path d="M6 15a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="{AU}"/>
+<path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="{AG}"/>
+<path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="url(#brush)"/>
+<path d="M10 20.6h44" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>"""
+INK = "#24282d"
+E = f'fill="none" stroke="{INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"'
 EMBLEMS = {
     "folder": ("", ["folder", "folder-open", "inode-directory"]),
-    "home": (f'<path d="M24.5 34.5l7.5-6.5 7.5 6.5v6.5h-5v-4.5h-5v4.5h-5z" fill="{FOAM}"/>', ["user-home", "folder-home"]),
-    "desktop": (f'<rect x="23.5" y="27" width="17" height="11" rx="2" {E}/><path d="M28.5 41.5h7" {E}/>', ["user-desktop", "folder-desktop"]),
-    "documents": (f'<path d="M27 26.5h7l4 4V41a1 1 0 0 1-1 1H27a1 1 0 0 1-1-1V27.5a1 1 0 0 1 1-1z" fill="{FOAM}"/>'
-                  f'<path d="M29 33h6M29 37h6" stroke="{TEAL_D}" stroke-width="1.8" stroke-linecap="round"/>',
-                  ["folder-documents"]),
-    "download": (f'<path d="M32 26.5v10M27.5 32.5l4.5 4.5 4.5-4.5M26 41h12" {E}/>', ["folder-download", "folder-downloads"]),
-    "music": (f'<circle cx="29.5" cy="38.5" r="3.2" fill="{FOAM}"/><path d="M32.5 38.5v-12c3 .6 5.5 2.6 5.5 6" {E}/>', ["folder-music", "folder-sound"]),
-    "pictures": (f'<path d="M23.5 41l5.5-7 4 4.5 3-3 4.5 5.5z" fill="{FOAM}"/><circle cx="37" cy="29.5" r="2.4" fill="{FOAM}"/>',
-                 ["folder-pictures", "folder-images"]),
-    "videos": (f'<path d="M28.5 27.5a1 1 0 0 1 1.5-.9l9.5 5.6a1 1 0 0 1 0 1.7L30 39.5a1 1 0 0 1-1.5-.9z" fill="{FOAM}"/>',
-               ["folder-videos", "folder-video"]),
-    "templates": (f'<path d="M27 26.5h10v15H27z" {E} stroke-dasharray="2.6 2.4"/>', ["folder-templates"]),
-    "public": (f'<circle cx="28" cy="30" r="2.6" fill="{FOAM}"/><circle cx="36" cy="30" r="2.6" fill="{FOAM}"/>'
-               f'<path d="M23.5 40a4.5 4.5 0 0 1 9 0M31.5 40a4.5 4.5 0 0 1 9 0" {E}/>', ["folder-publicshare", "folder-public"]),
+    "home": (f'<path d="M25 37l7-6.5 7 6.5M27 35.5V43h10v-7.5" {E}/>', ["user-home", "folder-home"]),
+    "desktop": (f'<rect x="23.5" y="29" width="17" height="10.5" rx="1.5" {E}/><path d="M28.5 43.5h7" {E}/>', ["user-desktop", "folder-desktop"]),
+    "documents": (f'<path d="M27 28.5h7l4 4V44H27zM30 36h5M30 40h5" {E}/>', ["folder-documents"]),
+    "download": (f'<path d="M32 28.5v10M27.5 34.5l4.5 4.5 4.5-4.5M26 43.5h12" {E}/>', ["folder-download", "folder-downloads"]),
+    "music": (f'<circle cx="29.5" cy="40.5" r="3" {E}/><path d="M32.5 40.5v-12c3 .6 5.5 2.6 5.5 6" {E}/>', ["folder-music", "folder-sound"]),
+    "pictures": (f'<path d="M24 43l5.5-6.5 4 4 3-3 4 5.5" {E}/><circle cx="37" cy="31.5" r="2.2" {E}/>', ["folder-pictures", "folder-images"]),
+    "videos": (f'<path d="M29 30v12l10-6z" {E}/>', ["folder-videos", "folder-video"]),
+    "templates": (f'<path d="M27 28.5h10v15H27z" {E} stroke-dasharray="2.4 2.4"/>', ["folder-templates"]),
+    "public": (f'<circle cx="28" cy="32" r="2.6" {E}/><circle cx="36" cy="32" r="2.6" {E}/><path d="M23.5 42.5a4.5 4.5 0 0 1 9 0M31.5 42.5a4.5 4.5 0 0 1 9 0" {E}/>',
+               ["folder-publicshare", "folder-public"]),
 }
 
-TRASH_BODY = f"""<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TEAL_L}"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
-<path d="M18 22h28l-2.6 27a3.5 3.5 0 0 1-3.5 3.2H24.1a3.5 3.5 0 0 1-3.5-3.2z" fill="url(#t)"/>
-<path d="M19.6 41c7-3 12 3 18 0s7-1.5 8-1L44.4 49a3.5 3.5 0 0 1-3.5 3.2H24.1a3.5 3.5 0 0 1-3.5-3.2z" fill="{SAND}" opacity=".95"/>
-<path d="M27 27v11M32 27v11M37 27v11" stroke="{FOAM}" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>"""
+TRASH_BODY = f"""<defs>{METALS}</defs>
+<path d="M18 22h28l-2.6 27a3.5 3.5 0 0 1-3.5 3.2H24.1a3.5 3.5 0 0 1-3.5-3.2z" fill="{AG}"/>
+<path d="M27 28v17M32 28v17M37 28v17" stroke="{INK}" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>"""
 TRASH = {
-    "user-trash": TRASH_BODY + f'<rect x="15" y="16" width="34" height="5.5" rx="2.5" fill="{SAND}"/>'
-                               f'<rect x="27.5" y="11.5" width="9" height="5" rx="2" fill="none" stroke="{SAND}" stroke-width="2"/>',
-    "user-trash-full": TRASH_BODY + f'<path d="M22 21l3-9 7 3 5-6 5 8 2 4z" fill="{FOAM}" stroke="{TEAL_D}" stroke-width="1.4" stroke-linejoin="round"/>'
-                                    f'<g transform="rotate(-10 18 20)"><rect x="14" y="14" width="34" height="5.5" rx="2.5" fill="{SAND}"/></g>',
+    "user-trash": TRASH_BODY + f'<rect x="15" y="16" width="34" height="5.5" rx="2.5" fill="{AU}"/>'
+                               f'<rect x="27.5" y="11.5" width="9" height="5" rx="2" fill="none" stroke="{AU}" stroke-width="2"/>',
+    "user-trash-full": TRASH_BODY + f'<path d="M22 21l3-9 7 3 5-6 5 8 2 4z" fill="#f4f5f7" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>'
+                                    f'<g transform="rotate(-10 18 20)"><rect x="14" y="14" width="34" height="5.5" rx="2.5" fill="{AU}"/></g>',
 }
 
 

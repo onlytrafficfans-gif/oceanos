@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11414e"/><stop offset="1" stop-color="#071d24"/></linearGradient>
-<clipPath id="c"><rect x="4" y="4" width="56" height="56" rx="15"/></clipPath>
+<defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fdfdfe"/><stop offset=".28" stop-color="#c3c9d1"/><stop offset=".5" stop-color="#868d97"/>
+<stop offset=".72" stop-color="#eef1f4"/><stop offset="1" stop-color="#979ea8"/></linearGradient>
+<linearGradient id="au" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fff4c8"/><stop offset=".3" stop-color="#e6bb5f"/><stop offset=".55" stop-color="#a27327"/>
+<stop offset=".76" stop-color="#f7da91"/><stop offset="1" stop-color="#b6862e"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22262b"/><stop offset="1" stop-color="#060708"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
 <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bg)"/>
-<g clip-path="url(#c)">
-<path d="M4 50C16 44 26 56 38 50S56 45 60 48V60H4Z" fill="#14b8a6" opacity=".25"/>
-<path d="M4 54C18 49 28 59 40 54S56 51 60 53V60H4Z" fill="#14b8a6" opacity=".4"/>
-</g>
-<rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="none" stroke="#e8c08c" stroke-opacity=".35"/>
-<polygon points="32.00,19.50 34.73,16.27 37.36,17.07 37.83,21.27 39.42,22.58 43.64,22.22 44.93,24.64 42.30,27.95 42.50,30.00 45.73,32.73 44.93,35.36 40.73,35.83 39.42,37.42 39.78,41.64 37.36,42.93 34.05,40.30 32.00,40.50 29.27,43.73 26.64,42.93 26.17,38.73 24.58,37.42 20.36,37.78 19.07,35.36 21.70,32.05 21.50,30.00 18.27,27.27 19.07,24.64 23.27,24.17 24.58,22.58 24.22,18.36 26.64,17.07 29.95,19.70" fill="#e8c08c" stroke="#e8c08c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="30" r="4.8" fill="#0c3039"/>
+<rect x="4" y="4" width="56" height="56" rx="15" fill="url(#sheen)"/>
+<rect x="4.6" y="4.6" width="54.8" height="54.8" rx="14.4" fill="none" stroke="url(#ag)" stroke-width="1.2"/>
+<path d="M32.00,20.50 L34.93,17.29 L37.74,18.14 L38.39,22.44 L40.13,23.87 L44.47,23.67 L45.86,26.26 L43.28,29.76 L43.50,32.00 L46.71,34.93 L45.86,37.74 L41.56,38.39 L40.13,40.13 L40.33,44.47 L37.74,45.86 L34.24,43.28 L32.00,43.50 L29.07,46.71 L26.26,45.86 L25.61,41.56 L23.87,40.13 L19.53,40.33 L18.14,37.74 L20.72,34.24 L20.50,32.00 L17.29,29.07 L18.14,26.26 L22.44,25.61 L23.87,23.87 L23.67,19.53 L26.26,18.14 L29.76,20.72Z" fill="none" stroke="url(#au)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="none" stroke="url(#ag)" stroke-width="2.4"/>
 </svg>

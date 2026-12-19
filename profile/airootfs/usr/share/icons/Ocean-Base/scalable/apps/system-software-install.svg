@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11414e"/><stop offset="1" stop-color="#071d24"/></linearGradient>
-<clipPath id="c"><rect x="4" y="4" width="56" height="56" rx="15"/></clipPath>
+<defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fdfdfe"/><stop offset=".28" stop-color="#c3c9d1"/><stop offset=".5" stop-color="#868d97"/>
+<stop offset=".72" stop-color="#eef1f4"/><stop offset="1" stop-color="#979ea8"/></linearGradient>
+<linearGradient id="au" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="58">
+<stop offset="0" stop-color="#fff4c8"/><stop offset=".3" stop-color="#e6bb5f"/><stop offset=".55" stop-color="#a27327"/>
+<stop offset=".76" stop-color="#f7da91"/><stop offset="1" stop-color="#b6862e"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22262b"/><stop offset="1" stop-color="#060708"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
 <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bg)"/>
-<g clip-path="url(#c)">
-<path d="M4 50C16 44 26 56 38 50S56 45 60 48V60H4Z" fill="#14b8a6" opacity=".25"/>
-<path d="M4 54C18 49 28 59 40 54S56 51 60 53V60H4Z" fill="#14b8a6" opacity=".4"/>
-</g>
-<rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="none" stroke="#e8c08c" stroke-opacity=".35"/>
-<path d="M18 24h28l-2.4 19a2.5 2.5 0 0 1-2.5 2.2H22.9a2.5 2.5 0 0 1-2.5-2.2z" fill="#2dd4bf"/><path d="M26 24v-2.5a6 6 0 0 1 12 0V24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f0fdfa" stroke-width="2.6"/><path d="M32 29v9M28 34.5l4 4 4-4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#073b3a" stroke-width="2.6"/>
+<rect x="4" y="4" width="56" height="56" rx="15" fill="url(#sheen)"/>
+<rect x="4.6" y="4.6" width="54.8" height="54.8" rx="14.4" fill="none" stroke="url(#ag)" stroke-width="1.2"/>
+<path d="M17 24h30l-3 22H20z" fill="none" stroke="url(#ag)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.5 24v-3a6.5 6.5 0 0 1 13 0v3" fill="none" stroke="url(#ag)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 29.5v10M27.5 35.5l4.5 4.5 4.5-4.5" fill="none" stroke="url(#au)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
