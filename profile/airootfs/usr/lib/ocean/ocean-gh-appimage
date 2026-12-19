@@ -1,0 +1,108 @@
+#!/usr/bin/python3 -I
+"""Download the newest AppImage of a GitHub project from its official releases.
+
+  ocean-gh-appimage <owner/repo> <asset-regex> <destination-file>
+
+Picks the newest release (pre-releases included, drafts never), the first
+asset whose name matches the regex, and checks it against a published
+SHA-256 (a SHA256SUMS-style file or <asset>.sha256) when the project publishes
+one. Exit codes: 0 done, 1 try again later (offline, failed or bad
+checksum), 2 bad arguments, 3 the project publishes no matching file.
+Writes to <destination>.part, then moves it into place and makes it
+executable. Never runs the downloaded file.
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.request
+
+API = os.environ.get("OCEAN_GH_API", "https://api.github.com")
+UA = {"User-Agent": "ocean-os-app-installer", "Accept": "application/vnd.github+json"}
+
+
+def fetch(url, timeout=60):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def pick(releases, pattern):
+    """Newest non-draft release that has a matching asset -> (release, asset)."""
+    rx = re.compile(pattern)
+    for rel in releases:
+        if rel.get("draft"):
+            continue
+        for a in rel.get("assets", []):
+            if rx.search(a["name"]):
+                return rel, a
+    return None, None
+
+
+def expected_sha(release, asset_name):
+    """SHA-256 from the release's checksum files, or None if none published."""
+    for a in release.get("assets", []):
+        n = a["name"].lower()
+        if n in (asset_name.lower() + ".sha256",) or "sha256" in n:
+            try:
+                text = fetch(a["browser_download_url"]).decode("utf-8", "replace")
+            except OSError:
+                continue
+            for line in text.splitlines():
+                parts = line.replace("*", " ").split()
+                if len(parts) == 1 and re.fullmatch(r"[0-9a-fA-F]{64}", parts[0]) and n.startswith(asset_name.lower()):
+                    return parts[0].lower()
+                if len(parts) >= 2 and parts[-1].endswith(asset_name) and re.fullmatch(r"[0-9a-fA-F]{64}", parts[0]):
+                    return parts[0].lower()
+    return None
+
+
+def main(argv):
+    if len(argv) != 4:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    repo, pattern, dest = argv[1:]
+    if not re.fullmatch(r"[A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]*", repo):
+        print("bad repository name", file=sys.stderr)
+        return 2
+    try:
+        releases = json.loads(fetch(f"{API}/repos/{repo}/releases?per_page=10"))
+    except (OSError, ValueError) as e:
+        print(f"Could not reach GitHub: {e}", file=sys.stderr)
+        return 1
+    rel, asset = pick(releases, pattern)
+    if not asset:
+        print("No matching download in the project's releases.", file=sys.stderr)
+        return 3
+    print(f"Downloading {asset['name']} ({rel.get('tag_name')}) from github.com/{repo}")
+    want = expected_sha(rel, asset["name"])
+    os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+    part = dest + ".part"
+    h = hashlib.sha256()
+    try:
+        req = urllib.request.Request(asset["browser_download_url"], headers=UA)
+        with urllib.request.urlopen(req, timeout=120) as r, open(part, "wb") as f:
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                h.update(chunk)
+                f.write(chunk)
+    except OSError as e:
+        print(f"Download failed: {e}", file=sys.stderr)
+        if os.path.exists(part):
+            os.remove(part)
+        return 1
+    if want and h.hexdigest() != want:
+        os.remove(part)
+        print("Checksum does not match the one the project published. Not installed.", file=sys.stderr)
+        return 1
+    print("Checksum verified." if want else "The project publishes no checksum; downloaded over HTTPS from its official releases.")
+    os.chmod(part, 0o755)
+    os.replace(part, dest)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

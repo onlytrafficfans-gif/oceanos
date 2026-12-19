@@ -48,6 +48,8 @@ jobs:
         run: python3 tests/test_welcome.py
       - name: Developer Mode, Ocean Keys and Terminal checks
         run: python3 tests/test_devkeys.py
+      - name: Pro Wave downloader tests
+        run: python3 tests/test_prowave.py
 
   build:
     needs: checks

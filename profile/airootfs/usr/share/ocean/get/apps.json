@@ -91,6 +91,15 @@
       "kind": "page",
       "url": "https://my.fender.com/beta?section=availableprograms",
       "note": "Fender Studio Pro (formerly PreSonus Studio One) has an official Linux public beta. It needs a MyFender account and a license, and Fender only lets you download it from your account. Join the Linux beta there and choose the Flatpak version. It runs on Wayland, which Ocean OS uses. Fender gives no Linux support yet, and plugin windows may not show."
+    },
+    "prowave": {
+      "name": "Pro Wave",
+      "kind": "github-appimage",
+      "repo": "fabox-os/Pro-Wave",
+      "match": "(?i)(x86_64|amd64).*\\.AppImage$",
+      "file": "Pro-Wave.AppImage",
+      "system_path": "/opt/ocean-apps/prowave/Pro-Wave.AppImage",
+      "note": "Pro Wave is a free, open-source (GPL-3) music studio in the style of Logic Pro. It is early software (alpha): keep backups of your projects. Ocean installs it automatically once the computer is online."
     }
   }
 }

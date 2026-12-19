@@ -82,6 +82,7 @@ kwalletmanager
 discover
 packagekit-qt6
 flatpak
+fuse2
 plymouth
 breeze-plymouth
 plymouth-kcm

@@ -128,8 +128,8 @@ class Get(unittest.TestCase):
             used.add(key)
         self.assertEqual(used, set(apps))
         for a in apps.values():
-            self.assertIn(a["kind"], ("flatpak", "page", "appimage"))
-            self.assertTrue(a.get("flatpak") or a.get("url", "").startswith("https://"))
+            self.assertIn(a["kind"], ("flatpak", "page", "appimage", "github-appimage"))
+            self.assertTrue(a.get("flatpak") or a.get("repo") or a.get("url", "").startswith("https://"))
             if a["kind"] == "appimage":
                 cmds = GET.appimage_commands(a)
                 self.assertIn("=https", cmds[1])

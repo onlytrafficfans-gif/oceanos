@@ -1,5 +1,5 @@
 [Unit]
-Description=Ocean OS: install Waveform once the computer is online
+Description=Ocean OS: install Waveform and Pro Wave once the computer is online
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=!/var/lib/ocean/preinstalled

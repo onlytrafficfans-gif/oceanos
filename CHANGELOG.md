@@ -2,6 +2,14 @@
 
 All notable engineering changes to the Ocean OS build profile.
 
+## Audit pass (OCN-049)
+- Checked every shell script (shellcheck), Python file (pyflakes, compile), launcher (desktop-file-validate, Exec and Icon targets), file permission, systemd unit and symlink.
+- Fixed: the GitHub downloader accepted `..` as a project name; the first-boot installer would retry forever if Pro Wave stopped publishing a Linux AppImage (now exit code 3 = skip); unused imports in Ocean Look; README brought up to date.
+
+## Pro Wave (OCN-048)
+- `ocean-gh-appimage`: downloads the newest release AppImage of a GitHub project, checks the published SHA-256 when there is one, never runs it.
+- Pro Wave installs on the first online boot (with Waveform) and has a Studio > Music and audio entry. Added `fuse2` for AppImages.
+
 ## Studio and Developer menu sections, Waveform instead of LMMS (OCN-047)
 - Merged menu file: the Graphics and Multimedia sections are replaced by Studio, which has five layers inside it. Development is shown as Developer.
 - LMMS removed. Waveform Free is installed by ocean-preinstall-apps.service (system Flatpak, retried every 15 minutes until it succeeds). The service is enabled only on installed systems, by ocean-post-install.

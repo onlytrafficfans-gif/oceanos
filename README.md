@@ -1,4 +1,4 @@
-# Ocean OS (version 0.1, first draft)
+# Ocean OS (version 0.1)
 
 Ocean is your own Linux distro, built on Arch Linux. Arch is "rolling", which
 means you always get the newest kernel, graphics drivers and desktop as soon
@@ -12,12 +12,13 @@ as they come out, with no big yearly upgrades.
 | Part | What we picked | Why | Easy to change? |
 |---|---|---|---|
 | Base | Arch Linux (rolling) | Always the newest software | - |
-| Kernel | **linux-zen** *(guess)* | Tuned for smooth desktop and gaming | Yes, see "Changing things" |
+| Kernel | **linux-zen**, plus **linux-lts** as a fallback in the boot menu | Zen is tuned for smooth desktop and gaming; LTS is there if an update ever breaks Zen | Yes, see "Changing things" |
 | AMD / Intel graphics | Latest Mesa + Vulkan, 32-bit too | Best open drivers, needed for Steam | - |
-| NVIDIA graphics | **nvidia-open-dkms** | NVIDIA's own open driver, built for whatever kernel you use | Works on RTX 20 / GTX 16 series and newer only |
+| NVIDIA graphics | **nvidia-open-dkms**, with the open nouveau driver used automatically on older cards | NVIDIA's own open driver for RTX 20 / GTX 16 and newer | - |
 | Desktop | **KDE Plasma 6 on Wayland** *(guess)* | The most customizable desktop, HDR, VRR, modern graphics stack | Hyprland is the alternative |
-| Look | "Ocean Dark" teal and sand theme, the Ocean OS beach wallpaper and monogram logo, Papirus icons, Inter font, floating dock-style panel, blur and wobbly windows, custom splash screen | Polished out of the box | Everything is in System Settings |
-| **Ocean Look** | An app that opens on first login (and lives in the menu). Pick one of 5 layouts with picture previews: **Ocean Dock**, **Modern** (Windows 11 style), **Classic** (Windows 10 style), **Studio** (macOS style), **Focus** (minimal). Also light/dark, 8 accent colours and effects on/off | Like Zorin's layout picker, but with more choices and instant switching | Layouts live in `profile/airootfs/usr/share/ocean/layouts/` |
+| Look | "Ocean Dark" / "Ocean Light" teal and sand theme, the Ocean OS beach wallpaper and gold logo, Ocean icons with your 3D icons, Inter font, a clean desktop (Apps button bottom-left, Home/Internet/Trash on the left edge, clock top-right, no shadows), custom boot splash | Polished out of the box | Everything is in System Settings |
+| **Ocean Look** | Pick one of 10 layouts with picture previews, light/dark, accent colours and effects | Zorin-style layout picker with more choices and instant switching | Layouts live in `profile/airootfs/usr/share/ocean/layouts/` |
+| **Ocean Welcome** | First login asks what you do (artist, business, student, developer, gamer...) and puts the apps you need first. Choose Core or Pro; Pro and 18+ apps can be hidden | - | Run it again from the menu |
 | Boot | Plymouth boot animation, quiet boot | Clean startup, no scrolling text | - |
 | Login screen | SDDM running on Wayland, Ocean wallpaper | Modern, matches the desktop | - |
 | Installer | **Calamares** (graphical) | Click-through installer like Ubuntu's | - |
@@ -25,11 +26,13 @@ as they come out, with no big yearly upgrades.
 | Memory | zram (compressed RAM swap) | Fast, no swap partition needed | - |
 | Audio | PipeWire | The current standard | - |
 | Gaming | Steam, Gamescope, MangoHud, GameMode | Ready to play | Delete that block in the package list |
-| Creative studio | **Photo/design:** Krita, GIMP, Inkscape, darktable, RawTherapee, digiKam, MyPaint, Scribus, FontForge. **Video/3D:** Kdenlive, Shotcut, OBS Studio, HandBrake, Synfig, Blender, FreeCAD, Godot. **Music:** Audacity, Ardour, LMMS, Hydrogen, MuseScore, Mixxx, Carla, Surge XT, ZynAddSubFX, qpwgraph, EasyEffects, plus low-latency audio settings | Everything installed and ready | Delete blocks in the package list |
+| **Studio** menu | Video, Music & audio, Photo & design and 3D in one menu. Kdenlive, Shotcut, OpenShot, Flowblade, OBS, HandBrake, Blender, Krita, GIMP, Inkscape, darktable, Ardour, Audacity, MuseScore, Hydrogen, Mixxx and more are installed. **Waveform** and **Pro Wave** install by themselves the first time the computer is online; DaVinci Resolve and Fender Studio Pro open their official download pages | Everything for creators | Delete blocks in the package list |
 | AI apps | ChatGPT, Claude, Gemini, Grok, Manus, Muse and Perplexity each open in their own app window from an **AI** menu. Sign in with your own account or subscription | Official Linux apps for ChatGPT and Claude only come for Ubuntu, Debian and Fedora so far | - |
 | Local AI | Ollama runs AI models on your own PC, with no internet and no subscription | Private and free | - |
-| AI setup | A **Ocean AI Setup** icon on the desktop installs Claude Code, Codex CLI, Gemini CLI, OpenClaw, Hermes Agent, the Hermes 3 local model, GPU speed-up for local AI, the Alpaca chat app and a starter model | These tools update very often, so they get installed fresh instead of being baked into the ISO | Run it again any time |
-| Apps | Firefox, Chromium, Dolphin, Konsole, Kate, Discover (+ Flatpak), and others | Everyday basics | Edit the package list |
+| AI setup | **Ocean AI Setup** (in the AI menu) installs Claude Code, Codex CLI, Gemini CLI, OpenClaw, Hermes Agent, the Hermes 3 local model, GPU speed-up for local AI, the Alpaca chat app and a starter model | These tools update very often, so they get installed fresh instead of being baked into the ISO | Run it again any time |
+| Apps | **Brave** (default browser), Chromium (for the AI app windows), Ocean Files, Ocean Terminal (Ghostty, tuned), Kate, LibreOffice, Ocean Store (Discover + Flatpak), Ocean Helper for Windows .exe files (with Wine), KDE Connect for your phone | Everyday basics | Edit the package list |
+| Developer | **Developer** menu with VS Code, GitHub Desktop, Docker, GitHub CLI and web apps (Vercel, Supabase, Firebase...). **Developer Mode** turns on SSH, Docker and toolchains. **Ocean Keys** stores passwords and API keys in the system keyring and reminds you to rotate them | - | - |
+| Security | Firewall on, AppArmor, ClamAV virus scanner, Btrfs snapshots you can boot back into | - | - |
 
 ## How to build the ISO
 
@@ -76,10 +79,10 @@ Already on Arch Linux? You can skip Docker: `sudo ./build.sh`
 * **The ISO is big** (probably 8 to 10 GB) because of the creative and AI apps. Use a 16 GB+ USB stick and give a VM at least 80 GB of disk.
 * **No accounts are built in.** Your subscriptions (ChatGPT Plus, Claude Pro, Gemini, SuperGrok, Manus, Meta Muse) are used by signing in inside each app.
 
-* **Not test-built yet.** It was written without access to an Arch machine.
-  The first build may need small fixes (a renamed package, for example).
+* **Not test-built yet.** It was written and checked (automatic tests, script and launcher checks) without an Arch machine.
+  The first real build may need small fixes (a renamed package, for example).
 * **Secure Boot** must be turned off in the PC's firmware settings to boot it.
-* **Older NVIDIA cards** (GTX 10-series and older) need a different driver.
+* **Older NVIDIA cards** (GTX 10-series and older) use the open nouveau driver: fine for desktop use, slower for games.
 * The `example.com` web links in the installer and `os-release` are
   placeholders until you have a website.
 * Live USB login is user `live` with no password.

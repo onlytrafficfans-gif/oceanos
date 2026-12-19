@@ -13,4 +13,17 @@ for app in "${APPS[@]}"; do
     flatpak info --system "$app" >/dev/null 2>&1 && continue
     flatpak install --system -y --noninteractive flathub "$app" || exit 1
 done
+# Pro Wave (GPL-3, github.com/fabox-os/Pro-Wave): newest release AppImage
+PW=/opt/ocean-apps/prowave/Pro-Wave.AppImage
+if [ ! -x "$PW" ]; then
+    /usr/lib/ocean/ocean-gh-appimage fabox-os/Pro-Wave '(?i)(x86_64|amd64).*\.AppImage$' "$PW"
+    rc=$?
+    # 3 = the project has no Linux AppImage right now: don't retry forever,
+    # the Pro Wave menu entry can still fetch it later for the user.
+    if [ "$rc" -eq 3 ]; then
+        echo "Pro Wave: no Linux AppImage published; skipped (menu entry can retry)" >&2
+    elif [ "$rc" -ne 0 ]; then
+        exit 1
+    fi
+fi
 date -Is > "$MARK"

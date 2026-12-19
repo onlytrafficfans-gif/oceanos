@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pro Wave
+Comment=Free open-source music studio in the style of Logic Pro (early version)
+Exec=ocean-get prowave
+Icon=ocean-app-prowave
+Categories=AudioVideo;Audio;
+Keywords=daw;music;logic;beats;record;
+Terminal=false

@@ -5,13 +5,12 @@ Every change is applied straight away and can be changed back at any time.
 Under the hood it only uses standard KDE Plasma tools, so anything set here
 can also be changed later in System Settings.
 """
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QSize
-from PyQt6.QtGui import QIcon, QPixmap, QColor, QFont
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
     QGridLayout, QToolButton, QCheckBox, QButtonGroup, QFrame, QScrollArea,

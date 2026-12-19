@@ -44,6 +44,7 @@ file_permissions=(
   ["/usr/bin/ocean-developer"]="0:0:755"
   ["/usr/lib/ocean/ocean-dev-helper"]="0:0:755"
   ["/usr/lib/ocean/ocean-preinstall-apps"]="0:0:755"
+  ["/usr/lib/ocean/ocean-gh-appimage"]="0:0:755"
   ["/usr/lib/ocean/ocean-update-status"]="0:0:755"
   ["/usr/bin/ocean-ai-settings"]="0:0:755"
   ["/usr/lib/ocean/nouveau-if-older-nvidia"]="0:0:755"
