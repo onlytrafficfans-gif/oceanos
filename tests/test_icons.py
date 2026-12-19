@@ -23,7 +23,42 @@ def lookup(theme_name, ctx, name):
             return f
 
 
+def fd_lookup(theme_name, icon, size):
+    """freedesktop Icon Theme Spec lookup within one theme (no inheritance)."""
+    c = theme(theme_name)
+    dirs = c["Icon Theme"]["Directories"].split(",")
+    def matches(d):
+        s = c[d]; sz = int(s["Size"]); typ = s.get("Type", "Threshold")
+        if typ == "Fixed": return sz == size
+        if typ == "Scalable": return int(s.get("MinSize", sz)) <= size <= int(s.get("MaxSize", sz))
+        th = int(s.get("Threshold", 2)); return sz - th <= size <= sz + th
+    for d in dirs:
+        if matches(d):
+            for ext in ("png", "svg"):
+                f = os.path.join(ICONS, theme_name, d, f"{icon}.{ext}")
+                if os.path.exists(f):
+                    return f
+
+
 class Icons(unittest.TestCase):
+    def test_3d_icons_win(self):
+        for t in ("Ocean", "Ocean-Light"):
+            for icon in ("folder", "user-home", "user-trash", "utilities-terminal", "org.kde.konsole",
+                         "preferences-system", "ocean-shift", "ocean-look", "ocean-ai-setup", "accessories-calculator"):
+                for size in (16, 22, 32, 40, 48, 64, 128, 256):
+                    f = fd_lookup(t, icon, size)
+                    self.assertIsNotNone(f, (t, icon, size))
+                    self.assertIn("/ocean3d/", f, (t, icon, size))
+
+    def test_3d_icons_transparent_corners(self):
+        from PIL import Image
+        for f in glob.glob(os.path.join(ICONS, "Ocean-Light/ocean3d/*/256/*.png")):
+            im = Image.open(f).convert("RGBA")
+            self.assertEqual(im.size, (256, 256), f)
+            for xy in ((0, 0), (255, 0), (0, 255), (255, 255), (12, 12)):
+                self.assertEqual(im.getpixel(xy)[3], 0, (f, xy))
+            self.assertEqual(im.getpixel((128, 128))[3], 255, f)
+
     def test_no_dangling_links(self):
         bad = [os.path.join(d, n) for t in ("Ocean", "Ocean-Light") for d, _, fs in os.walk(os.path.join(ICONS, t))
                for n in fs if os.path.islink(os.path.join(d, n)) and not os.path.exists(os.path.join(d, n))]

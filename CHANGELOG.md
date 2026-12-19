@@ -14,8 +14,12 @@ All notable engineering changes to the Ocean OS build profile.
 - Build: `tools/icons/build_ocean_icons.py` (copies and recolours SVG data;
   does not run Colloid's installer). Preview: `tools/icons/preview_pro.py`.
   Checks: `tests/test_icons.py`.
-- Pending: the owner is making 3D icons for the main folders and apps; they
-  will replace the matching Colloid icons when they arrive.
+- Added the owner's 19 3D icons (black glass, silver rim, gold symbol):
+  folder, home, documents, downloads, music, pictures, videos, trash, files,
+  terminal, settings, software, text editor, calculator, screenshot, web
+  browser, Ocean Look, Ocean Shift, AI Setup. Backgrounds cut out to a clean
+  rounded-square mask (`tools/icons/cut_3d_icons.py`), installed at 16-512 px
+  ahead of Colloid (`tools/icons/add_3d_icons.py`); masters in tools/icons/3d.
 
 ### 2026-12-19: Ocean Shift (commit 0165cb2)
 - Added **Ocean Shift** (`ocean-shift`, menu and F6): lists other installed
