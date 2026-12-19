@@ -30,6 +30,8 @@ jobs:
         run: python3 tests/lint_profile.py
       - name: Ocean Shift tests
         run: python3 tests/test_shift.py
+      - name: Icon theme tests
+        run: python3 tests/test_icons.py
 
   build:
     needs: checks

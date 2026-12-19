@@ -4,6 +4,16 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Ocean icons
+- New **Ocean** icon theme (dark) and **Ocean-Light**, now the default. Drawn
+  for Ocean OS: teal folders with a sand shoreline for every standard place,
+  trash, and app tiles for Files, Terminal, Settings, Software, Text editor,
+  Calculator, System monitor, Images, Documents, Screenshot, Archives, Ocean
+  Look and Ocean Shift. Anything not drawn falls back to Papirus.
+- Ocean Look switches between Ocean and Ocean-Light with dark/light mode.
+- Generator `tools/icons/make_icons.py`, preview `tools/icons/preview.py`,
+  checks `tests/test_icons.py`.
+
 ### 2026-12-19: Ocean Shift (commit 0165cb2)
 - Added **Ocean Shift** (`ocean-shift`, menu and F6): lists other installed
   systems (from UEFI boot entries, or the GRUB menu on BIOS), a "Safe mode"

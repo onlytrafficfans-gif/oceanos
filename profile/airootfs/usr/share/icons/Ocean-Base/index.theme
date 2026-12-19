@@ -1,0 +1,20 @@
+[Icon Theme]
+Name=Ocean Base
+Comment=Icons drawn for Ocean OS (used by Ocean and Ocean-Light)
+Inherits=hicolor
+Hidden=true
+Directories=scalable/apps,scalable/places
+
+[scalable/apps]
+Context=Applications
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/places]
+Context=Places
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable

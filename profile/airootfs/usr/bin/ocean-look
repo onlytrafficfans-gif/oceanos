@@ -76,7 +76,7 @@ def apply_layout(name):
 def apply_mode(dark):
     run("plasma-apply-colorscheme", "OceanDark" if dark else "OceanLight")
     run("plasma-apply-desktoptheme", "breeze-dark" if dark else "breeze-light")
-    run("/usr/lib/plasma-changeicons", "Papirus-Dark" if dark else "Papirus-Light")
+    run("/usr/lib/plasma-changeicons", "Ocean" if dark else "Ocean-Light")
 
 
 def apply_accent(hexcolor):

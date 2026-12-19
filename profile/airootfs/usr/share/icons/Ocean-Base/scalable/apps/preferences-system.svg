@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11414e"/><stop offset="1" stop-color="#071d24"/></linearGradient>
+<clipPath id="c"><rect x="4" y="4" width="56" height="56" rx="15"/></clipPath>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bg)"/>
+<g clip-path="url(#c)">
+<path d="M4 50C16 44 26 56 38 50S56 45 60 48V60H4Z" fill="#14b8a6" opacity=".25"/>
+<path d="M4 54C18 49 28 59 40 54S56 51 60 53V60H4Z" fill="#14b8a6" opacity=".4"/>
+</g>
+<rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="none" stroke="#e8c08c" stroke-opacity=".35"/>
+<polygon points="32.00,19.50 34.73,16.27 37.36,17.07 37.83,21.27 39.42,22.58 43.64,22.22 44.93,24.64 42.30,27.95 42.50,30.00 45.73,32.73 44.93,35.36 40.73,35.83 39.42,37.42 39.78,41.64 37.36,42.93 34.05,40.30 32.00,40.50 29.27,43.73 26.64,42.93 26.17,38.73 24.58,37.42 20.36,37.78 19.07,35.36 21.70,32.05 21.50,30.00 18.27,27.27 19.07,24.64 23.27,24.17 24.58,22.58 24.22,18.36 26.64,17.07 29.95,19.70" fill="#e8c08c" stroke="#e8c08c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="30" r="4.8" fill="#0c3039"/>
+</svg>

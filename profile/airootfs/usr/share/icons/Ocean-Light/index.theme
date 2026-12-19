@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=Ocean Light
+Comment=Ocean OS icons for light mode
+Inherits=Ocean-Base,Papirus-Light,breeze,hicolor
+Directories=scalable/apps,scalable/places
+
+[scalable/apps]
+Context=Applications
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/places]
+Context=Places
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable
