@@ -1,9 +1,12 @@
 // Ocean default desktop: one floating, centered "dock-style" panel at the bottom.
 var wallpaper = "/usr/share/wallpapers/Ocean/";
 
+// Clean desktop: no desktop icons. One see-through dock at the bottom holding a
+// single tilted 3D "Apps" button (like the Windows Start button) plus the apps
+// that are open right now. Nothing is pinned. Tray and clock sit top right.
 var panel = new Panel;
 panel.location = "bottom";
-panel.height = Math.round(gridUnit * 2.6);
+panel.height = Math.round(gridUnit * 3.4);
 panel.floating = true;
 panel.lengthMode = "fit";        // shrink to its contents, like a dock
 panel.alignment = "center";
@@ -11,23 +14,20 @@ panel.hiding = "dodgewindows";   // gets out of the way of maximised windows
 
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["General"];
-kickoff.writeConfig("icon", "ocean-logo");
-
-panel.addWidget("org.kde.plasma.marginsseparator");
+kickoff.writeConfig("icon", "ocean-apps");
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", [
-    "applications:org.kde.dolphin.desktop",
-    "applications:firefox.desktop",
-    "applications:org.kde.konsole.desktop",
-    "applications:org.kde.discover.desktop",
-    "applications:systemsettings.desktop"
-]);
+tasks.writeConfig("launchers", []);
 
-panel.addWidget("org.kde.plasma.marginsseparator");
-panel.addWidget("org.kde.plasma.systemtray");
-var clock = panel.addWidget("org.kde.plasma.digitalclock");
+var top = new Panel;
+top.location = "top";
+top.floating = true;
+top.lengthMode = "fit";
+top.alignment = "right";
+top.height = Math.round(gridUnit * 1.8);
+top.addWidget("org.kde.plasma.systemtray");
+var clock = top.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", "false");
 

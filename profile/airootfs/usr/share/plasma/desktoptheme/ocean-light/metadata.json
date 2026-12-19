@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Id": "ocean-light",
+    "Name": "Ocean Light",
+    "Description": "Ocean OS: see-through, shadowless panels; everything else from breeze-light",
+    "Authors": [
+      {
+        "Name": "Ocean OS"
+      }
+    ],
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0",
+    "Category": "",
+    "Website": ""
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

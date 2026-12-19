@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+<!-- Ocean OS: a see-through panel with no shadow, so the dock sits on the wallpaper. -->
+<rect id="center" x="4" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="top" x="4" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="bottom" x="4" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="left" x="0" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="right" x="8" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="topleft" x="0" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="topright" x="8" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="bottomleft" x="0" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="bottomright" x="8" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-center" x="4" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-top" x="4" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-bottom" x="4" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-left" x="0" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-right" x="8" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-topleft" x="0" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-topright" x="8" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-bottomleft" x="0" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="floating-bottomright" x="8" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-top" x="4" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-bottom" x="4" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-left" x="0" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-right" x="8" y="4" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-topleft" x="0" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-topright" x="8" y="0" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-bottomleft" x="0" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="shadow-bottomright" x="8" y="8" width="4" height="4" fill="#000000" fill-opacity="0"/>
+<rect id="hint-stretch-borders" x="0" y="0" width="1" height="1" fill-opacity="0"/>
+</svg>

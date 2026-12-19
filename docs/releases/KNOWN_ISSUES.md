@@ -18,3 +18,4 @@
    `.pacnew` file to merge.
 9. The Ocean Look and Ocean Shift windows have never been drawn on a screen.
 10. Web-app AI entries need the user's own accounts and subscriptions.
+11. The see-through dock and the top-right tray/clock have not been seen on a running Plasma. Panels cannot physically tilt, so the 3D tilt is drawn into the Apps icon. Open apps still appear on the dock while they run.

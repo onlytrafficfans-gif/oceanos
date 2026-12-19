@@ -4,6 +4,19 @@ All notable engineering changes to the Ocean OS build profile.
 
 ## Unreleased
 
+### 2026-12-19: Clean desktop and 3D Apps button
+- New users get an empty desktop: removed /etc/skel/Desktop/ocean-ai-setup.desktop
+  (AI Setup stays in the app menu). The live USB keeps its "Install Ocean OS" icon.
+- Default dock (and the Ocean Look "dock" layout) now holds only a tilted 3D
+  **Apps** button (`ocean-apps`, the Ocean logo leaned back in perspective, no
+  shadow, made by tools/icons/make_tilted_apps_icon.py) plus apps that are open.
+  Nothing is pinned. Tray and clock moved to a small panel at the top right.
+- New Plasma styles **ocean-dark** / **ocean-light**: see-through panel
+  background with empty shadow elements, everything else from Breeze. Set as
+  the default style and by Ocean Look when switching dark/light.
+- tests/test_desktop.py (5 static checks), added to CI. CI now installs Pillow
+  and cairosvg for the icon checks.
+
 ### 2026-12-19: Ocean icons (third version)
 - The default **Ocean** (dark) and **Ocean-Light** icon themes are now built
   from Colloid by Vince Liuice (GPL-3.0, pinned commit ceac660), a full

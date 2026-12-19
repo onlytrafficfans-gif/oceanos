@@ -8,7 +8,7 @@ ColorScheme=OceanDark
 Theme=Ocean
 
 [plasmarc][Theme]
-name=breeze-dark
+name=ocean-dark
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

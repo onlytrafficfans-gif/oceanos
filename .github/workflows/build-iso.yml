@@ -26,12 +26,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install test tools
+        run: python3 -m pip install --user pillow cairosvg
       - name: Static checks of the build profile
         run: python3 tests/lint_profile.py
       - name: Ocean Shift tests
         run: python3 tests/test_shift.py
       - name: Icon theme tests
         run: python3 tests/test_icons.py
+      - name: Desktop and dock checks
+        run: python3 tests/test_desktop.py
 
   build:
     needs: checks
