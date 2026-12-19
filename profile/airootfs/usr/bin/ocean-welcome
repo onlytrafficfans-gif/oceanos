@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""Ocean Welcome - six quick questions at first login.
+
+Your answers put the apps you're most likely to need first, show or hide the
+Pro and 18+ apps, set light or dark and your accent colour, and can open
+Ocean Connect to pair your phone. Run it again any time from the menu.
+Everything is saved in ~/.config/ocean/welcome.json; nothing runs as root.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "lib", "ocean-welcome"))
+from oceanwelcome import core  # noqa: E402
+
+from PyQt6.QtCore import Qt  # noqa: E402
+from PyQt6.QtGui import QIcon  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
+    QGridLayout, QToolButton, QStackedWidget, QCheckBox, QButtonGroup,
+)
+
+ACCENTS = ["#14b8a6", "#e8c08c", "#0ea5e9", "#3b82f6", "#8b5cf6",
+           "#10b981", "#f97316", "#ec4899"]
+STYLE = """
+QWidget { font-family: Inter, sans-serif; font-size: 10.5pt; }
+#title { font-size: 20pt; font-weight: 700; }
+#sub { color: palette(placeholder-text); font-size: 11pt; }
+QToolButton#chip { border: 2px solid palette(mid); border-radius: 14px; padding: 10px 14px;
+                   min-width: 180px; text-align: left; }
+QToolButton#chip:checked { border-color: palette(highlight); background: palette(highlight);
+                           color: palette(highlighted-text); }
+QPushButton#swatch { border-radius: 16px; min-width: 32px; min-height: 32px;
+                     max-width: 32px; max-height: 32px; border: 3px solid transparent; }
+QPushButton#swatch:checked { border-color: palette(text); }
+#dot { min-width: 10px; max-width: 10px; min-height: 10px; max-height: 10px;
+       border-radius: 5px; background: palette(mid); }
+#dot[on="true"] { background: palette(highlight); }
+"""
+
+
+def launch(*cmd):
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except OSError:
+        return False
+
+
+def run(*cmd):
+    try:
+        subprocess.run(cmd, check=False, timeout=30,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+class Welcome(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.a = core.load()
+        self.setWindowTitle("Welcome to Ocean OS")
+        self.setWindowIcon(QIcon.fromTheme("ocean-logo"))
+        self.setStyleSheet(STYLE)
+        self.resize(760, 560)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(32, 28, 32, 22)
+        self.stack = QStackedWidget()
+        root.addWidget(self.stack, 1)
+        self.pages = [
+            self.chips_page("Hi! What brings you to Ocean OS?",
+                            "Pick all that fit. We'll put the apps you'll want first.",
+                            "roles", [(k, l) for k, l, _s, _a in core.ROLES]),
+            self.chips_page("What do you make most?", "Pick as many as you like.",
+                            "make", [(k, l) for k, l, _s, _a in core.MAKES]),
+            self.ai_page(), self.phone_page(), self.look_page(), self.edition_page(),
+            self.done_page(),
+        ]
+        for p in self.pages:
+            self.stack.addWidget(p)
+
+        foot = QHBoxLayout()
+        self.skip = QPushButton("Skip for now")
+        self.skip.clicked.connect(self.skip_all)
+        foot.addWidget(self.skip)
+        foot.addStretch(1)
+        self.dots = []
+        for _ in range(6):
+            d = QLabel()
+            d.setObjectName("dot")
+            self.dots.append(d)
+            foot.addWidget(d)
+        foot.addStretch(1)
+        self.back = QPushButton("Back")
+        self.back.clicked.connect(lambda: self.go(-1))
+        self.next = QPushButton("Next")
+        self.next.setDefault(True)
+        self.next.clicked.connect(lambda: self.go(1))
+        foot.addWidget(self.back)
+        foot.addWidget(self.next)
+        root.addLayout(foot)
+        self.refresh()
+
+    # ------------------------------------------------------------- pages
+    def header(self, lay, title, sub):
+        t = QLabel(title)
+        t.setObjectName("title")
+        t.setWordWrap(True)
+        s = QLabel(sub)
+        s.setObjectName("sub")
+        s.setWordWrap(True)
+        lay.addWidget(t)
+        lay.addWidget(s)
+        lay.addSpacing(12)
+
+    def chip_grid(self, lay, key, options, multi=True):
+        grid = QGridLayout()
+        group = QButtonGroup(self)
+        group.setExclusive(not multi)
+        for i, (val, label) in enumerate(options):
+            b = QToolButton()
+            b.setObjectName("chip")
+            b.setText(label)
+            b.setCheckable(True)
+            cur = self.a.get(key)
+            b.setChecked(val in cur if multi else val == cur)
+            b.toggled.connect(lambda on, v=val: self.set_value(key, v, on, multi))
+            group.addButton(b)
+            grid.addWidget(b, i // 2, i % 2)
+        lay.addLayout(grid)
+        return group
+
+    def set_value(self, key, val, on, multi):
+        if multi:
+            cur = [v for v in self.a.get(key, []) if v != val]
+            self.a[key] = cur + [val] if on else cur
+        elif on:
+            self.a[key] = val
+
+    def chips_page(self, title, sub, key, options):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.header(lay, title, sub)
+        self.chip_grid(lay, key, options)
+        lay.addStretch(1)
+        return w
+
+    def ai_page(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.header(lay, "Which AI do you use?",
+                    "These go first in your AI section. All of them stay available.")
+        self.chip_grid(lay, "ai", core.AIS)
+        lay.addSpacing(10)
+        adult = QCheckBox("Show 18+ unfiltered AI apps (Perchance). Off unless you turn it on.")
+        adult.setChecked(bool(self.a.get("adult")))
+        adult.toggled.connect(lambda on: self.a.__setitem__("adult", on))
+        lay.addWidget(adult)
+        lay.addStretch(1)
+        return w
+
+    def phone_page(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.header(lay, "Connect your phone?",
+                    "Ocean Connect (KDE Connect) sends files, shows texts and calls, and "
+                    "turns your phone into a remote. Install the KDE Connect app on your "
+                    "phone, stay on the same Wi-Fi, then pair. No phone number needed.")
+        self.chip_grid(lay, "phone", [("now", "Pair my phone when I finish"),
+                                       ("later", "Maybe later")], multi=False)
+        lay.addStretch(1)
+        return w
+
+    def look_page(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.header(lay, "Pick your look", "You can change this any time in Ocean Look.")
+        self.chip_grid(lay, "mode", [("dark", "Dark"), ("light", "Light")], multi=False)
+        lay.addSpacing(14)
+        row = QHBoxLayout()
+        group = QButtonGroup(self)
+        for c in ACCENTS:
+            b = QPushButton()
+            b.setObjectName("swatch")
+            b.setCheckable(True)
+            b.setToolTip(f"Accent {c}")
+            b.setStyleSheet(f"background:{c};")
+            b.setChecked(c == self.a.get("accent"))
+            b.toggled.connect(lambda on, c=c: on and self.a.__setitem__("accent", c))
+            group.addButton(b)
+            row.addWidget(b)
+        row.addStretch(1)
+        lay.addLayout(row)
+        lay.addStretch(1)
+        return w
+
+    def edition_page(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.header(lay, "Core or Pro?", "Both are Ocean OS. Pro shows extra tools in your menu. "
+                    "You can switch any time by running Ocean Welcome again.")
+        self.chip_grid(lay, "edition", [
+            ("core", "Core: creative studio, office, games, Chat and the AI apps"),
+            ("pro", "Pro: Core plus CapCut, GitHub Desktop, Supabase, Android emulator, "
+                    "iPhone app testing and DaVinci Resolve")], multi=False)
+        lay.addStretch(1)
+        return w
+
+    def done_page(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.done_title = QLabel("Your desktop is ready")
+        self.done_title.setObjectName("title")
+        self.done_text = QLabel("")
+        self.done_text.setObjectName("sub")
+        self.done_text.setWordWrap(True)
+        lay.addWidget(self.done_title)
+        lay.addWidget(self.done_text)
+        lay.addSpacing(14)
+        look = QPushButton("Choose a desktop layout in Ocean Look")
+        look.clicked.connect(lambda: launch("ocean-look"))
+        lay.addWidget(look, 0, Qt.AlignmentFlag.AlignLeft)
+        lay.addStretch(1)
+        return w
+
+    # ------------------------------------------------------------- flow
+    def refresh(self):
+        i = self.stack.currentIndex()
+        last_q = len(self.pages) - 2
+        for n, d in enumerate(self.dots):
+            d.setProperty("on", "true" if n <= i else "false")
+            d.style().unpolish(d)
+            d.style().polish(d)
+        self.back.setVisible(0 < i <= last_q)
+        self.skip.setVisible(i <= last_q)
+        self.next.setText("Set up my desktop" if i == last_q else
+                          "Close" if i > last_q else "Next")
+
+    def go(self, step):
+        i = self.stack.currentIndex()
+        last_q = len(self.pages) - 2
+        if i > last_q:
+            self.close()
+            return
+        if i == last_q and step > 0:
+            self.finish()
+        self.stack.setCurrentIndex(max(0, i + step))
+        self.refresh()
+
+    def finish(self):
+        data = core.save(self.a)
+        shown = core.apply_visibility(data)
+        run("plasma-apply-colorscheme", "OceanDark" if data["mode"] == "dark" else "OceanLight")
+        run("plasma-apply-desktoptheme", "ocean-dark" if data["mode"] == "dark" else "ocean-light")
+        run("/usr/lib/plasma-changeicons", "Ocean" if data["mode"] == "dark" else "Ocean-Light")
+        run("plasma-apply-colorscheme", "--accent-color", data["accent"])
+        lines = [f"Saved your top {len(data['pins'])} apps for the menu, picked from your answers."]
+        hidden = [k for k, v in shown.items() if not v]
+        if hidden:
+            lines.append(f"Hidden from your menu: {len(hidden)} app(s) you didn't choose.")
+        if data.get("phone") == "now":
+            if launch("kdeconnect-app"):
+                lines.append("Ocean Connect is open: pick your phone there to pair it.")
+            else:
+                lines.append("Ocean Connect could not be opened. Find it in the menu later.")
+        lines.append("Run Ocean Welcome from the menu any time to change your answers.")
+        self.done_text.setText("\n".join(lines))
+
+    def skip_all(self):
+        data = core.load()
+        data["skipped"] = True
+        core.CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        core.CONFIG_FILE.write_text(json.dumps(data, indent=2))
+        self.close()
+
+
+def main():
+    if os.geteuid() == 0:
+        print("Ocean Welcome runs as your normal user, not root.", file=sys.stderr)
+        return 1
+    if "--first-run" in sys.argv:
+        if Path("/run/archiso").exists():
+            return 0  # live USB: nothing to personalise yet
+        state = core.load()
+        if state.get("done") or state.get("skipped"):
+            return 0
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("ocean-welcome")
+    w = Welcome()
+    w.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Ocean Get - opens an optional app, and offers to download it first if needed.
+
+Usage:  ocean-get <app-id>          open (or offer to download) the app
+        ocean-get --list            print the catalog as JSON
+
+Flathub apps install for your account only ("flatpak --user"), so no password
+and no root are needed. Nothing is downloaded until you say yes.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+CATALOG = os.environ.get("OCEAN_GET_CATALOG", "/usr/share/ocean/get/apps.json")
+FLATHUB = "https://dl.flathub.org/repo/flathub.flatpakrepo"
+
+
+def load(path=CATALOG):
+    with open(path) as f:
+        return json.load(f)["apps"]
+
+
+def flatpak_installed(app_id):
+    """True if the app is installed for this user or system-wide."""
+    if not shutil.which("flatpak"):
+        return False
+    r = subprocess.run(["flatpak", "info", app_id],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return r.returncode == 0
+
+
+def install_commands(app):
+    """The exact commands used to install a Flathub app for this user."""
+    fid = app["flatpak"]
+    return [
+        ["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", FLATHUB],
+        ["flatpak", "install", "--user", "-y", "flathub", fid],
+    ]
+
+
+def ask(question):
+    """Yes/no dialog. Returns False if no dialog tool is available."""
+    if not shutil.which("kdialog"):
+        print(question, file=sys.stderr)
+        return False
+    return subprocess.run(["kdialog", "--title", "Ocean OS", "--yesno", question]).returncode == 0
+
+
+def tell(text, error=False):
+    if shutil.which("kdialog"):
+        subprocess.run(["kdialog", "--title", "Ocean OS",
+                        "--error" if error else "--msgbox", text])
+    else:
+        print(text, file=sys.stderr)
+
+
+def run_in_terminal(cmds):
+    """Show the download in a terminal so progress and errors are visible."""
+    script = " && ".join(" ".join(_q(a) for a in c) for c in cmds)
+    script += ' ; s=$?; echo; if [ $s -eq 0 ]; then echo "Done."; else echo "Download failed (code $s)."; fi; read -p "Press Enter to close." _; exit $s'
+    if shutil.which("konsole"):
+        return subprocess.run(["konsole", "-e", "bash", "-c", script]).returncode
+    return subprocess.run(["bash", "-c", script]).returncode
+
+
+def _q(s):
+    return "'" + s.replace("'", "'\\''") + "'"
+
+
+def main(argv):
+    if os.geteuid() == 0:
+        print("ocean-get: run this as your normal user, not root.", file=sys.stderr)
+        return 1
+    if len(argv) < 2:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    apps = load()
+    if argv[1] == "--list":
+        print(json.dumps(apps, indent=2))
+        return 0
+    key = argv[1]
+    if key not in apps:
+        tell(f"Ocean doesn't know an app called '{key}'.", error=True)
+        return 2
+    app = apps[key]
+
+    if app["kind"] == "page":
+        tell(f"{app['name']}\n\n{app['note']}")
+        subprocess.Popen(["xdg-open", app["url"]])
+        return 0
+
+    fid = app["flatpak"]
+    if not flatpak_installed(fid):
+        if not shutil.which("flatpak"):
+            tell("Flatpak is missing, so Ocean can't download this app.", error=True)
+            return 1
+        if not ask(f"{app['name']} isn't on this computer yet.\n\n{app['note']}\n\n"
+                   "Download it now from Flathub? It installs for your account only."):
+            return 0
+        if run_in_terminal(install_commands(app)) != 0 or not flatpak_installed(fid):
+            tell(f"{app['name']} could not be downloaded. Check your internet "
+                 "connection and try again.", error=True)
+            return 1
+    os.execvp("flatpak", ["flatpak", "run", fid])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

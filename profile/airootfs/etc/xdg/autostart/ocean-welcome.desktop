@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Ocean Look (welcome)
-Exec=ocean-look --first-run
+Name=Ocean Welcome (first login)
+Exec=ocean-welcome --first-run
 Icon=ocean-logo
 OnlyShowIn=KDE;
 X-KDE-autostart-phase=2

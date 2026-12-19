@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LosslessCut
+Comment=Cut and trim videos instantly (downloads the first time you open it)
+Exec=ocean-get losslesscut
+Icon=ocean-app-losslesscut
+Categories=AudioVideo;Video;
+Terminal=false

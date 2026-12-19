@@ -44,6 +44,8 @@ jobs:
         run: python3 tests/test_ai.py
       - name: Update status checks
         run: python3 tests/test_update.py
+      - name: Welcome and Ocean Get checks
+        run: python3 tests/test_welcome.py
 
   build:
     needs: checks

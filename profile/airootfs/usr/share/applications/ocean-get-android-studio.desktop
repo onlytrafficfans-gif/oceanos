@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Android Emulator
+Comment=Android Studio with the Android emulator (large download the first time you open it)
+Exec=ocean-get android-studio
+Icon=ocean-app-android
+Categories=Development;X-Ocean-Pro;
+Terminal=false

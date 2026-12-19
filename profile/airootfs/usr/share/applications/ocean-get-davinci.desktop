@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DaVinci Resolve
+Comment=Pro video editor by Blackmagic (opens the official download page)
+Exec=ocean-get davinci-resolve
+Icon=ocean-app-davinci
+Categories=AudioVideo;Video;X-Ocean-Pro;
+Terminal=false

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Supabase
+Comment=Supabase dashboard: databases, sign-in and storage for your apps
+Exec=ocean-webapp supabase https://supabase.com/dashboard
+Icon=ocean-app-supabase
+Categories=Development;Network;X-Ocean-Pro;
+Terminal=false
+StartupWMClass=ocean-ai-supabase

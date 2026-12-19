@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GitHub Desktop
+Comment=GitHub Desktop, community Linux build (downloads the first time you open it)
+Exec=ocean-get github-desktop
+Icon=ocean-app-github
+Categories=Development;X-Ocean-Pro;
+Terminal=false

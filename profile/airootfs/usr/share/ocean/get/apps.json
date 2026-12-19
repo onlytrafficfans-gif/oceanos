@@ -1,0 +1,41 @@
+{
+  "_about": "Apps Ocean OS offers to download the first time you open them. 'flatpak' apps come from Flathub and install for your account only (no password). 'page' apps can't be shipped or installed automatically, so Ocean opens the maker's download page and says why.",
+  "apps": {
+    "waveform": {
+      "name": "Waveform",
+      "kind": "flatpak",
+      "flatpak": "com.tracktion.Waveform",
+      "note": "Waveform Free is a full music studio. Waveform Pro is a paid upgrade you buy from Tracktion and unlock inside the app."
+    },
+    "losslesscut": {
+      "name": "LosslessCut",
+      "kind": "flatpak",
+      "flatpak": "no.mifi.losslesscut",
+      "note": "Cuts and trims videos instantly without re-encoding."
+    },
+    "github-desktop": {
+      "name": "GitHub Desktop",
+      "kind": "flatpak",
+      "flatpak": "io.github.shiftey.Desktop",
+      "note": "This is the community Linux build of GitHub Desktop (GitHub only makes it for Windows and Mac)."
+    },
+    "android-studio": {
+      "name": "Android Studio",
+      "kind": "flatpak",
+      "flatpak": "com.google.AndroidStudio",
+      "note": "Includes the Android emulator for testing your apps. It is a large download (several GB)."
+    },
+    "davinci-resolve": {
+      "name": "DaVinci Resolve",
+      "kind": "page",
+      "url": "https://www.blackmagicdesign.com/products/davinciresolve",
+      "note": "Blackmagic's license does not allow other people to ship DaVinci Resolve, and it needs a free sign-up to download. Ocean will open the download page. Resolve on Linux works best with an NVIDIA graphics card."
+    },
+    "ventoy": {
+      "name": "Ventoy",
+      "kind": "page",
+      "url": "https://www.ventoy.net/en/download.html",
+      "note": "Ventoy is not in Arch's official software, so it isn't preinstalled. For a simple bootable USB, Impression (already installed) does the job. For a USB that holds many ISOs, download Ventoy from its site."
+    }
+  }
+}

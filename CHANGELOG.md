@@ -2,6 +2,15 @@
 
 All notable engineering changes to the Ocean OS build profile.
 
+## Ocean Welcome and new apps (OCN-040, OCN-041)
+- Added Ocean Welcome (`ocean-welcome`), shown once at first login (not on the live USB). It asks six questions: who you are, what you make, which AI you use (with an 18+ opt-in that is off by default), whether to pair your phone, your look, and Core or Pro. Answers go to `~/.config/ocean/welcome.json` with your top apps and section order for the menu.
+- Pro and 18+ launchers are tagged `X-Ocean-Pro` / `X-Ocean-Adult` and shown or hidden per user via copies in `~/.local/share/applications`, marked `X-Ocean-Welcome-Override`. Copies made by anyone else are never changed.
+- The Ocean Look first-login autostart is replaced by Ocean Welcome; Ocean Look opens from its last page.
+- Packages: openshot, flowblade, gparted, impression, bleachbit, code, docker, docker-compose, docker-buildx, github-cli, android-tools. Docker's service is not enabled.
+- Web apps: CapCut, Meta AI, Perchance (hidden unless 18+ is on), iPhone Testing (Appetize), GitHub, Supabase.
+- Added Ocean Get (`ocean-get`), which opens optional apps. If an app is missing, it asks first and then installs it from Flathub for this user only: Waveform, LosslessCut, GitHub Desktop and Android Studio. For DaVinci Resolve and Ventoy it opens the official download page and explains why they are not included.
+- Tests: tests/test_welcome.py (15). The welcome window was drawn offscreen and all seven pages were checked.
+
 ## Unreleased
 
 ### 2026-12-19: Update status for the menu's updates card

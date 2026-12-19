@@ -166,6 +166,8 @@ imagemagick
 # ---- Creative studio: video, streaming, animation & 3D ---------------------
 kdenlive
 shotcut
+openshot
+flowblade
 obs-studio
 handbrake
 synfigstudio
@@ -197,6 +199,19 @@ python-pip
 chromium
 kdialog
 python-pyqt6
+
+# ---- Developer tools (Docker is installed but off until you turn it on) ---
+code
+docker
+docker-compose
+docker-buildx
+github-cli
+android-tools
+
+# ---- Disk tools: partitions, bootable USBs, cleaning ------------------------
+gparted
+impression
+bleachbit
 
 # ---- Everyday apps ---------------------------------------------------------
 brave-bin

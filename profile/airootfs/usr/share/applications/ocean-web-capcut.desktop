@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CapCut
+Comment=CapCut video editor in its own window (CapCut has no Linux app, so this is the web version)
+Exec=ocean-webapp capcut https://www.capcut.com/editor
+Icon=ocean-app-capcut
+Categories=AudioVideo;Video;X-Ocean-Pro;
+Terminal=false
+StartupWMClass=ocean-ai-capcut

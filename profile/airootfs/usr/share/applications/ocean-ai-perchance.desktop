@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Perchance
+Comment=Perchance AI generators. 18+ and unfiltered: hidden until you turn it on in Ocean Welcome
+Exec=ocean-webapp perchance https://perchance.org/ai-text-to-image-generator
+Icon=ocean-app-perchance
+Categories=X-Ocean-AI;Network;X-Ocean-Adult;X-Ocean-Pro;
+Terminal=false
+NoDisplay=true
+StartupWMClass=ocean-ai-perchance

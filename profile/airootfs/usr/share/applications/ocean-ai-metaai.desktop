@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Meta AI
+Comment=Meta AI assistant (sign in with your Meta account)
+Exec=ocean-webapp metaai https://www.meta.ai
+Icon=ocean-app-metaai
+Categories=X-Ocean-AI;Network;
+Terminal=false
+StartupWMClass=ocean-ai-metaai

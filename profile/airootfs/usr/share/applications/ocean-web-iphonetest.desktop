@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=iPhone Testing
+Comment=Test iPhone and Android apps in your browser with Appetize (Apple's simulator only runs on a Mac)
+Exec=ocean-webapp appetize https://appetize.io
+Icon=ocean-app-iphonetest
+Categories=Development;X-Ocean-Pro;
+Terminal=false
+StartupWMClass=ocean-ai-appetize

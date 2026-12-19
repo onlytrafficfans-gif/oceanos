@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GitHub
+Comment=GitHub in its own window
+Exec=ocean-webapp github https://github.com
+Icon=ocean-app-github
+Categories=Development;Network;
+Terminal=false
+StartupWMClass=ocean-ai-github

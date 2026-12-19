@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ocean Welcome
+Comment=Answer six quick questions to set up your apps, look and phone
+Exec=ocean-welcome
+Icon=ocean-logo
+Categories=System;Settings;
+Terminal=false

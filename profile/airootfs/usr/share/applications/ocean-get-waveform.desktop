@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Waveform
+Comment=Music studio by Tracktion (downloads the first time you open it)
+Exec=ocean-get waveform
+Icon=ocean-app-waveform
+Categories=AudioVideo;Audio;
+Terminal=false

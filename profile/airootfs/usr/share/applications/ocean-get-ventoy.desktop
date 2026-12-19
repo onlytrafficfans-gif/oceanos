@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ventoy
+Comment=Put many ISOs on one bootable USB (opens the official download page)
+Exec=ocean-get ventoy
+Icon=ocean-app-ventoy
+Categories=System;
+Terminal=false
