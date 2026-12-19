@@ -31,6 +31,9 @@ pacman-contrib
 # "linux-headers", and run rename-kernel steps in BUILD-GUIDE.md.
 linux-zen
 linux-zen-headers
+# Known-good fallback kernel (pick it in the boot menu if zen misbehaves)
+linux-lts
+linux-lts-headers
 
 # ---- Graphics: newest Mesa + Vulkan for AMD / Intel -------------------------
 mesa
@@ -80,6 +83,17 @@ flatpak
 plymouth
 breeze-plymouth
 plymouth-kcm
+
+# ---- Security (firewall, mandatory access control)
+firewalld
+plasma-firewall
+apparmor
+
+# ---- Recovery: Btrfs snapshots before every update, bootable from GRUB
+snapper
+snap-pac
+grub-btrfs
+inotify-tools
 
 # ---- Look & feel ------------------------------------------------------------
 papirus-icon-theme

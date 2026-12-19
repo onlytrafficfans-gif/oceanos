@@ -1,0 +1,8 @@
+#!/bin/bash
+# Runs inside the new system, after Calamares wrote /etc/mkinitcpio.conf.
+# Adds the grub-btrfs-overlayfs hook so read-only snapshots can be booted.
+set -eu
+[ "$(findmnt -no FSTYPE /)" = "btrfs" ] || { echo "root is not btrfs: skipping"; exit 0; }
+grep -q 'grub-btrfs-overlayfs' /etc/mkinitcpio.conf && exit 0
+sed -i -E 's/^(HOOKS=\(.*)\)/\1 grub-btrfs-overlayfs)/' /etc/mkinitcpio.conf
+grep '^HOOKS=' /etc/mkinitcpio.conf

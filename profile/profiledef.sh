@@ -20,7 +20,7 @@ airootfs_image_type="squashfs"
 # zstd = much faster to boot and build than xz, slightly bigger ISO
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
 # Boot splash (Plymouth) and a quiet boot on the live USB
-kernel_params_x86_64="quiet splash"
+kernel_params_x86_64="quiet splash zswap.enabled=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf"
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/etc/gshadow"]="0:0:400"
@@ -30,6 +30,7 @@ file_permissions=(
   ["/usr/local/bin/ocean-live-setup"]="0:0:755"
   ["/usr/local/bin/ocean-install"]="0:0:755"
   ["/usr/local/bin/ocean-post-install"]="0:0:755"
+  ["/usr/local/bin/ocean-initcpio-extra"]="0:0:755"
   ["/usr/local/bin/ocean-ai-setup"]="0:0:755"
   ["/usr/local/bin/ocean-webapp"]="0:0:755"
   ["/usr/bin/ocean-look"]="0:0:755"

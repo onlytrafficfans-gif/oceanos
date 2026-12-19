@@ -3,9 +3,14 @@
 # Removes everything that only makes sense on the live USB.
 set -x
 
-# Kernel image for the installed system (mkinitcpio + GRUB look in /boot)
-kver="$(ls /usr/lib/modules | grep zen | head -n1)"
-[ -n "$kver" ] && cp -f "/usr/lib/modules/${kver}/vmlinuz" /boot/vmlinuz-linux-zen
+# Kernel images for the installed system (mkinitcpio + GRUB look in /boot).
+# Every installed kernel (linux-zen, and linux-lts as the known-good fallback).
+for moddir in /usr/lib/modules/*/; do
+    [ -f "${moddir}pkgbase" ] && [ -f "${moddir}vmlinuz" ] || continue
+    pkgbase="$(cat "${moddir}pkgbase")"
+    install -Dm644 "${moddir}vmlinuz" "/boot/vmlinuz-${pkgbase}"
+    echo "kernel: ${pkgbase}"
+done
 
 # Live-only config
 rm -f /etc/sddm.conf.d/00-ocean-live-autologin.conf
@@ -22,6 +27,23 @@ rm -f /etc/systemd/journald.conf.d/volatile-storage.conf
 rm -f /etc/systemd/logind.conf.d/do-not-suspend.conf
 rm -f /etc/systemd/system-generators/systemd-gpt-auto-generator
 rm -f /usr/local/bin/ocean-live-setup /usr/local/bin/choose-mirror /usr/local/bin/ocean-install
+
+# Ocean Recovery: automatic Btrfs snapshots (hourly/daily + before/after every
+# package change via snap-pac), bootable from the GRUB menu via grub-btrfs.
+if [ "$(findmnt -no FSTYPE /)" = "btrfs" ]; then
+    snapper --no-dbus -c root create-config /
+    sed -i -e 's/^TIMELINE_LIMIT_HOURLY=.*/TIMELINE_LIMIT_HOURLY="5"/' \
+           -e 's/^TIMELINE_LIMIT_DAILY=.*/TIMELINE_LIMIT_DAILY="7"/' \
+           -e 's/^TIMELINE_LIMIT_WEEKLY=.*/TIMELINE_LIMIT_WEEKLY="2"/' \
+           -e 's/^TIMELINE_LIMIT_MONTHLY=.*/TIMELINE_LIMIT_MONTHLY="1"/' \
+           -e 's/^TIMELINE_LIMIT_YEARLY=.*/TIMELINE_LIMIT_YEARLY="0"/' \
+           -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="20"/' \
+           /etc/snapper/configs/root
+    chmod 750 /.snapshots
+    snapper --no-dbus -c root create -d "Fresh Ocean OS install" -c number
+else
+    echo "root is not btrfs: snapshots not configured"
+fi
 
 # Lock the root account (users get sudo through the "wheel" group)
 passwd -l root
