@@ -1,18 +1,38 @@
-# Builds the Nova Linux ISO on GitHub's servers.
-# Runs on every push to main, or by hand from the Actions tab.
-# The ISO is attached to a GitHub Release, split into <2 GB parts.
-name: Build Nova ISO
+# Builds the Ocean OS ISO on GitHub's servers.
+#
+# On every push to main: run the checks, build the ISO, boot it once in a
+# virtual machine and keep the ISO and a screenshot as private build files
+# (Actions > the run > Artifacts) for 14 days. Nothing is published.
+#
+# A public GitHub Release is only made when someone starts the workflow by
+# hand (Actions > Build Ocean OS ISO > Run workflow) and ticks "publish".
+name: Build Ocean OS ISO
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish this build as a GitHub Release"
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static checks of the build profile
+        run: python3 tests/lint_profile.py
+      - name: Ocean Shift tests
+        run: python3 tests/test_shift.py
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -29,23 +49,77 @@ jobs:
           sudo mkdir -p /mnt/ocean && sudo cp -a . /mnt/ocean/
           sudo docker run --rm --privileged -v /mnt/ocean:/ocean -w /ocean \
             archlinux:latest bash ./build.sh
+          ls -lh /mnt/ocean/out
+
+      - name: Boot the ISO once in a virtual machine (UEFI)
+        # Evidence for a human to look at, not a pass/fail verdict.
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf imagemagick socat
+          ISO=$(ls /mnt/ocean/out/*.iso)
+          KVM=""; [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm || true
+          [ -e /dev/kvm ] && KVM="-enable-kvm -cpu host"
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars.fd
+          timeout 600 qemu-system-x86_64 $KVM -m 6G -smp 4 -machine q35 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=/tmp/vars.fd \
+            -cdrom "$ISO" -vga virtio -display none \
+            -monitor unix:/tmp/qmon,server,nowait -serial file:/tmp/serial.log &
+          mkdir -p /tmp/boot-evidence
+          for t in 60 180 300; do
+            sleep $(( t - ${last:-0} )); last=$t
+            echo "screendump /tmp/boot-evidence/at-${t}s.ppm" | sudo socat - UNIX-CONNECT:/tmp/qmon || true
+          done
+          echo quit | sudo socat - UNIX-CONNECT:/tmp/qmon || true
+          for f in /tmp/boot-evidence/*.ppm; do convert "$f" "${f%.ppm}.png" && rm "$f"; done
+          cp /tmp/serial.log /tmp/boot-evidence/ || true
+          ls -l /tmp/boot-evidence
+
+      - name: Keep the boot screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-evidence
+          path: /tmp/boot-evidence
+          retention-days: 14
 
       - name: Split ISO for download
         run: |
           cd /mnt/ocean/out
           ISO=$(ls *.iso)
-          sha256sum "$ISO" > "$ISO.sha256"
+          sudo sh -c "sha256sum '$ISO' > '$ISO.sha256'"
           sudo split -b 1900M -d "$ISO" "$ISO.part"
           sudo rm "$ISO"
           ls -lh
 
+      - name: Keep the ISO as a private build file
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocean-os-iso
+          path: /mnt/ocean/out/*
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    # Only when started by hand with "publish" ticked.
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ocean-os-iso
+          path: out
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Nova Linux build ${{ github.run_number }}
+          name: Ocean OS build ${{ github.run_number }}
+          prerelease: true
           body: |
-            Download every .part file and the .sha256 file into one folder, then join them:
-            - Mac / Linux: `cat nova-linux-*.iso.part* > nova-linux.iso`
-            - Windows (PowerShell): `cmd /c copy /b nova-linux-*.iso.part* nova-linux.iso`
-          files: /mnt/ocean/out/*
+            Untested pre-release build. Download every .part file and the .sha256 file into one folder, then join them:
+            - Mac / Linux: `cat ocean-os-*.iso.part* > ocean-os.iso`
+            - Windows (PowerShell): `cmd /c copy /b ocean-os-*.iso.part* ocean-os.iso`
+          files: out/*

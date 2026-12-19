@@ -1,0 +1,20 @@
+# Known issues
+
+1. **No ISO has been built or booted yet.** Everything is untested at runtime.
+2. **F6** is a global shortcut for Ocean Shift. Inside browsers and Dolphin,
+   F6 normally moves to the address bar; the global shortcut wins. If F6 was
+   already used by another global shortcut, Ocean Shift uses Meta+F6 instead.
+   Change it in System Settings > Keyboard > Shortcuts.
+3. Some PC firmware ignores the UEFI "BootNext" one-time setting. Ocean Shift
+   detects a firmware that refuses the value, but not one that accepts it and
+   boots the default anyway. Workaround: the firmware boot menu key.
+4. On Btrfs, GRUB cannot save its state, so one-time GRUB choices (Safe mode,
+   BIOS systems) are cleared by `ocean-shift-clear-once.service` after boot.
+   If Ocean OS fails to finish booting, the choice repeats until cleared.
+5. NVIDIA: only RTX 20 / GTX 16 series and newer (open kernel modules).
+6. Encrypted installs use LUKS1 (see SECURITY_AUDIT S3).
+7. The SDDM login screen runs on Wayland (experimental upstream).
+8. `/etc/pacman.conf` is shipped by Ocean; pacman updates may leave a
+   `.pacnew` file to merge.
+9. The Ocean Look and Ocean Shift windows have never been drawn on a screen.
+10. Web-app AI entries need the user's own accounts and subscriptions.
