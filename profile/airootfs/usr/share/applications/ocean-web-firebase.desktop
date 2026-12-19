@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Firebase
+Comment=Firebase console: databases, sign-in, hosting
+Exec=ocean-webapp firebase https://console.firebase.google.com
+Icon=ocean-app-firebase
+Categories=Development;Network;
+Terminal=false
+StartupWMClass=ocean-ai-firebase

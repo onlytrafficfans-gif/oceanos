@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hostinger
+Comment=Hostinger hPanel: hosting, domains and email
+Exec=ocean-webapp hostinger https://hpanel.hostinger.com
+Icon=ocean-app-hostinger
+Categories=Development;Network;
+Terminal=false
+StartupWMClass=ocean-ai-hostinger

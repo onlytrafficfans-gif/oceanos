@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Instagram
+Comment=Instagram in its own window
+Exec=ocean-webapp instagram https://www.instagram.com
+Icon=ocean-app-instagram
+Categories=Network;Chat;
+Terminal=false
+StartupWMClass=ocean-ai-instagram

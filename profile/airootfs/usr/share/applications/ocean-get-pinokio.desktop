@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pinokio
+Comment=One-click installer for local AI apps (opens the official download page)
+Exec=ocean-get pinokio
+Icon=ocean-app-pinokio
+Categories=Development;X-Ocean-AI;
+Terminal=false

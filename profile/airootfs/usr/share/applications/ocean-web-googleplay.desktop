@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Google Play Console
+Comment=Publish and manage Android apps on Google Play
+Exec=ocean-webapp googleplay https://play.google.com/console
+Icon=ocean-app-googleplay
+Categories=Development;
+Terminal=false
+StartupWMClass=ocean-ai-googleplay

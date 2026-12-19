@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AnyDesk
+Comment=Remote desktop that works with AnyDesk on other computers (downloads the first time you open it)
+Exec=ocean-get anydesk
+Icon=ocean-app-anydesk
+Categories=Network;RemoteAccess;
+Terminal=false

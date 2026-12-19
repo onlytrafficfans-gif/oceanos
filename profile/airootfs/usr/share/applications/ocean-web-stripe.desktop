@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Stripe
+Comment=Stripe dashboard for payments
+Exec=ocean-webapp stripe https://dashboard.stripe.com
+Icon=ocean-app-stripe
+Categories=Office;Finance;Development;
+Terminal=false
+StartupWMClass=ocean-ai-stripe

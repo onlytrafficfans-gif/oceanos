@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Expo
+Comment=Expo dashboard for React Native apps. Expo Go itself runs on your phone; start projects here with 'npx create-expo-app'
+Exec=ocean-webapp expo https://expo.dev
+Icon=ocean-app-expo
+Categories=Development;
+Terminal=false
+StartupWMClass=ocean-ai-expo

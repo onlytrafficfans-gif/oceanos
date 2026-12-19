@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Vercel
+Comment=Vercel dashboard: deploy websites and apps
+Exec=ocean-webapp vercel https://vercel.com/dashboard
+Icon=ocean-app-vercel
+Categories=Development;Network;
+Terminal=false
+StartupWMClass=ocean-ai-vercel

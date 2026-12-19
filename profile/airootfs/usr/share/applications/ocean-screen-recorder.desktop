@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screen Recorder
+Comment=Record your screen, a window or an area (Ocean Screenshot's recorder)
+Exec=spectacle --record region
+Icon=ocean-app-recorder
+Categories=AudioVideo;Video;Utility;
+Terminal=false

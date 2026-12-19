@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cash App
+Comment=Cash App on the web (sign in with your Cash App account)
+Exec=ocean-webapp cashapp https://cash.app/account
+Icon=ocean-app-cashapp
+Categories=Office;Finance;
+Terminal=false
+StartupWMClass=ocean-ai-cashapp

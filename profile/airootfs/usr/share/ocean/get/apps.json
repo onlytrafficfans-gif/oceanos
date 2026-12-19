@@ -67,6 +67,24 @@
       "kind": "page",
       "url": "https://www.image-line.com/fl-studio-download/",
       "note": "FL Studio is not open source and has no Linux version. You can try the Windows version with Ocean Helper (Wine): download the Windows installer and open it. Many people run it this way, but some plugins and audio setups may not work. LMMS (already installed) is a free, open-source app in the same style."
+    },
+    "anydesk": {
+      "name": "AnyDesk",
+      "kind": "flatpak",
+      "flatpak": "com.anydesk.Anydesk",
+      "note": "Connects to AnyDesk on Windows, Mac and phones. Free for personal use. RustDesk (open source) and Remmina are also available."
+    },
+    "vscode": {
+      "name": "Visual Studio Code",
+      "kind": "flatpak",
+      "flatpak": "com.visualstudio.code",
+      "note": "Microsoft's own build with the full extension marketplace. It runs in a Flatpak sandbox, so some tools inside it need extra setup. 'Code - OSS' (open source, already installed) works without a sandbox."
+    },
+    "pinokio": {
+      "name": "Pinokio",
+      "kind": "page",
+      "url": "https://github.com/pinokiocomputer/pinokio/releases",
+      "note": "Pinokio installs and runs local AI apps with one click. It is not in Arch's official software, so Ocean opens its release page: download the AppImage for Linux x64."
     }
   }
 }

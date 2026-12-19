@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Replit
+Comment=Build and run apps in the browser with Replit's AI (your own Replit account)
+Exec=ocean-webapp replit https://replit.com
+Icon=ocean-app-replit
+Categories=Development;X-Ocean-AI;
+Terminal=false
+StartupWMClass=ocean-ai-replit

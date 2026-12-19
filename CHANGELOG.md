@@ -2,6 +2,12 @@
 
 All notable engineering changes to the Ocean OS build profile.
 
+## Second app batch (OCN-046)
+- Packages: discord, telegram-desktop, clamav, clamtk, rkhunter, lynis. clamav-freshclam is enabled so virus signatures stay up to date.
+- Screen Recorder launcher (`spectacle --record region`).
+- Web apps: Replit, YouTube, Cash App, Stripe, Shopify, Vercel, Hostinger, Base44, Expo, Firebase, Google Play Console, Facebook, Instagram, WhatsApp.
+- Ocean Get: AnyDesk and Visual Studio Code (Microsoft build), both from Flathub; Pinokio opens its release page.
+
 ## Developer Mode, Ocean Keys, Ocean Terminal, more apps (OCN-042 to OCN-045)
 - Developer Mode app with a polkit helper (`org.oceanos.dev.manage`, password each time). The helper can only: switch Docker, the docker group (for the person asking, taken from PKEXEC_UID) or SSH (with its firewall rule) on and off; raise the file-watch limit; and install toolchains from a fixed list. Things that need no password: Git identity, SSH key, developer folders on PATH (environment.d), versions, and listening ports.
 - Ocean Keys: secrets are stored in the keyring through secret-tool, and the list holds no secrets (file mode 600). Rotation reminder at login; the old key is kept until you confirm; a link to Chat keeps the Claude/OpenAI key in step.

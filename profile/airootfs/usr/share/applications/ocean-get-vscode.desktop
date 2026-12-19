@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Visual Studio Code
+Comment=Microsoft's VS Code with the full extension store (downloads the first time you open it). Code - OSS is already installed
+Exec=ocean-get vscode
+Icon=ocean-app-vscodems
+Categories=Development;
+Terminal=false

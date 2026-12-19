@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsApp
+Comment=WhatsApp Web: link it by scanning the code with your phone
+Exec=ocean-webapp whatsapp https://web.whatsapp.com
+Icon=ocean-app-whatsapp
+Categories=Network;Chat;InstantMessaging;
+Terminal=false
+StartupWMClass=ocean-ai-whatsapp

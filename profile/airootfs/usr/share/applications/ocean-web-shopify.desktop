@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Shopify
+Comment=Shopify admin for your store
+Exec=ocean-webapp shopify https://admin.shopify.com
+Icon=ocean-app-shopify
+Categories=Office;Finance;
+Terminal=false
+StartupWMClass=ocean-ai-shopify

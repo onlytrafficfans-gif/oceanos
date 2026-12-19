@@ -174,7 +174,12 @@ class TerminalAndApps(unittest.TestCase):
         names = {f.stem for f in APPDIR.glob("*.desktop")}
         for n in ("ocean-ai-kimi", "ocean-web-suno", "ocean-web-flow", "ocean-web-kling", "ocean-web-figma",
                   "ocean-app-builder", "ocean-get-zoom", "ocean-get-rustdesk", "ocean-get-ltx",
-                  "ocean-get-antigravity", "ocean-get-flstudio", "ocean-keys", "ocean-developer"):
+                  "ocean-get-antigravity", "ocean-get-flstudio", "ocean-keys", "ocean-developer",
+                  "ocean-web-replit", "ocean-web-youtube", "ocean-web-cashapp", "ocean-web-stripe",
+                  "ocean-web-shopify", "ocean-web-vercel", "ocean-web-hostinger", "ocean-web-base44",
+                  "ocean-web-expo", "ocean-web-firebase", "ocean-web-googleplay", "ocean-web-facebook",
+                  "ocean-web-instagram", "ocean-web-whatsapp", "ocean-screen-recorder",
+                  "ocean-get-anydesk", "ocean-get-vscode", "ocean-get-pinokio"):
             self.assertIn(n, names)
         ab = (APPDIR / "ocean-app-builder.desktop").read_text()
         self.assertIn("Name=Ocean App Builder", ab)
@@ -183,6 +188,11 @@ class TerminalAndApps(unittest.TestCase):
         self.assertEqual(cat["zoom"]["flatpak"], "us.zoom.Zoom")
         self.assertEqual(cat["ltx-desktop"]["kind"], "appimage")
         self.assertIn("no Linux version", cat["fl-studio"]["note"])
+        self.assertEqual(cat["vscode"]["flatpak"], "com.visualstudio.code")
+        pk = Path(ROOT, "..", "packages.x86_64").read_text().split()
+        for p in ("discord", "telegram-desktop", "clamav", "clamtk", "rkhunter", "lynis"):
+            self.assertIn(p, pk)
+        self.assertTrue(Path(ROOT, "etc/systemd/system/multi-user.target.wants/clamav-freshclam.service").is_symlink())
 
     def test_icons_exist(self):
         base = Path(ROOT, "usr/share/icons/hicolor")

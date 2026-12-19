@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Facebook
+Comment=Facebook in its own window
+Exec=ocean-webapp facebook https://www.facebook.com
+Icon=ocean-app-facebook
+Categories=Network;Chat;
+Terminal=false
+StartupWMClass=ocean-ai-facebook

@@ -86,8 +86,12 @@ plymouth
 breeze-plymouth
 plymouth-kcm
 
-# ---- Security (firewall, mandatory access control)
+# ---- Security (firewall, mandatory access control, malware/spyware scanners)
 firewalld
+clamav
+clamtk
+rkhunter
+lynis
 plasma-firewall
 apparmor
 
@@ -251,6 +255,8 @@ librecad
 kdeconnect
 remmina
 freerdp
+discord
+telegram-desktop
 deskflow
 krdp
 

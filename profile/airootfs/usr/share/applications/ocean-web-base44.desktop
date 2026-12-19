@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Base44
+Comment=Base44 AI app builder (your own Base44 account)
+Exec=ocean-webapp base44 https://app.base44.com
+Icon=ocean-app-base44
+Categories=Development;X-Ocean-AI;
+Terminal=false
+StartupWMClass=ocean-ai-base44

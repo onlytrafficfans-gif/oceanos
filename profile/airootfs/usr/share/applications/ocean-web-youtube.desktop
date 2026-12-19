@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=YouTube
+Comment=YouTube in its own window
+Exec=ocean-webapp youtube https://www.youtube.com
+Icon=ocean-app-youtube
+Categories=AudioVideo;Video;
+Terminal=false
+StartupWMClass=ocean-ai-youtube
