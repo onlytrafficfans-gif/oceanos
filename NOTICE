@@ -1,0 +1,27 @@
+Ocean OS
+Copyright (C) 2026 Metallic V1
+
+Ocean OS is published by Metallic V1 and is licensed under the GNU General
+Public License, version 3 or later (see LICENSE). The names "Ocean OS" and
+"Metallic V1" and the Ocean logo are trademarks; see TRADEMARK.md.
+
+Third-party components
+----------------------
+
+Ocean and Ocean-Light icon themes
+  Built from the Colloid icon theme by Vince Liuice
+  (https://github.com/vinceliuice/Colloid-icon-theme, pinned commit ceac660),
+  licensed GPL-3.0. Folder and accent colours changed for Ocean OS.
+  Licence text: profile/airootfs/usr/share/licenses/ocean-icons/LICENSE
+
+Pro Wave music studio
+  Installed on first online boot from https://github.com/fabox-os/Pro-Wave.
+  Licensed GPL-3.0 by its authors. Not copied into this repository.
+
+Ocean 3D icon set and wallpapers
+  Artwork by Metallic V1.
+
+Packages
+  Arch Linux packages and other software installed by the build keep their
+  own licences. Some apps are installed from Flathub or downloaded on demand
+  and are not part of this repository.

@@ -1,11 +1,8 @@
-# Ocean OS (version 0.1)
+# Ocean OS 0.1
 
-Ocean is your own Linux distro, built on Arch Linux. Arch is "rolling", which
-means you always get the newest kernel, graphics drivers and desktop as soon
-as they come out, with no big yearly upgrades.
+Ocean OS is a desktop Linux distribution published by MV1 (Metallic V1). It is built on Arch Linux, a rolling release, so you get new kernels, graphics drivers and desktop software as they come out, without big yearly upgrades.
 
-> The name, wallpaper and logo come from the Ocean OS artwork (sand, waves and the OS monogram).
-> The colors are ocean teal with sand gold.
+> **Status: pre-release.** The ISO has not yet been built or tested in a virtual machine. See [known issues](docs/releases/KNOWN_ISSUES.md).
 
 ## What's inside
 
@@ -15,9 +12,9 @@ as they come out, with no big yearly upgrades.
 | Kernel | **linux-zen**, plus **linux-lts** as a fallback in the boot menu | Zen is tuned for smooth desktop and gaming; LTS is there if an update ever breaks Zen | Yes, see "Changing things" |
 | AMD / Intel graphics | Latest Mesa + Vulkan, 32-bit too | Best open drivers, needed for Steam | - |
 | NVIDIA graphics | **nvidia-open-dkms**, with the open nouveau driver used automatically on older cards | NVIDIA's own open driver for RTX 20 / GTX 16 and newer | - |
-| Desktop | **KDE Plasma 6 on Wayland** *(guess)* | The most customizable desktop, HDR, VRR, modern graphics stack | Hyprland is the alternative |
-| Look | "Ocean Dark" / "Ocean Light" teal and sand theme, the Ocean OS beach wallpaper and gold logo, Ocean icons with your 3D icons, Inter font, a clean desktop (Apps button bottom-left, Home/Internet/Trash on the left edge, clock top-right, no shadows), custom boot splash | Polished out of the box | Everything is in System Settings |
-| **Ocean Look** | Pick one of 10 layouts with picture previews, light/dark, accent colours and effects | Zorin-style layout picker with more choices and instant switching | Layouts live in `profile/airootfs/usr/share/ocean/layouts/` |
+| Desktop | **KDE Plasma 6 on Wayland** | The most customizable desktop, HDR, VRR, modern graphics stack | Hyprland is the alternative |
+| Look | "Ocean Dark" / "Ocean Light" teal and sand theme, the Ocean OS beach wallpaper and gold logo, Ocean icons with the Ocean 3D icon set, Inter font, a clean desktop (Apps button bottom-left, Home/Internet/Trash on the left edge, clock top-right, no shadows), custom boot splash | Polished out of the box | Everything is in System Settings |
+| **Ocean Look** | Pick one of 10 layouts with picture previews, light/dark, accent colours and effects | Layout picker with more choices and instant switching | Layouts live in `profile/airootfs/usr/share/ocean/layouts/` |
 | **Ocean Welcome** | First login asks what you do (artist, business, student, developer, gamer...) and puts the apps you need first. Choose Core or Pro; Pro and 18+ apps can be hidden | - | Run it again from the menu |
 | Boot | Plymouth boot animation, quiet boot | Clean startup, no scrolling text | - |
 | Login screen | SDDM running on Wayland, Ocean wallpaper | Modern, matches the desktop | - |
@@ -94,7 +91,6 @@ ocean/
 ├── build.sh            builds the ISO (on Arch)
 ├── docker-build.sh     builds the ISO anywhere with Docker
 ├── test-in-vm.sh       boots the ISO in a VM
-├── rename.sh           renames the distro
 └── profile/            the distro itself (an "archiso profile")
     ├── profiledef.sh       ISO name, boot settings
     ├── packages.x86_64     every package on the system
@@ -106,3 +102,7 @@ ocean/
         ├── etc/sddm.conf.d/    login screen
         └── usr/share/          theme, wallpaper, logo, splash
 ```
+
+## License
+
+Ocean OS is free software under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE), [NOTICE](NOTICE) for third-party credits, and [TRADEMARK.md](TRADEMARK.md) for the names and logo.
