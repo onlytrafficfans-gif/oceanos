@@ -1,0 +1,75 @@
+name: Bug report
+description: Report something in Ocean OS that does not work the way it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. For security problems, do not use this form:
+        see SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ocean OS version or ISO build
+      description: For example "0.1" or the build date from the ISO file name.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware
+      description: CPU, graphics card and driver, and whether this is a virtual machine.
+      placeholder: |
+        CPU:
+        Graphics:
+        Virtual machine (yes/no, which one):
+  - type: dropdown
+    id: boot
+    attributes:
+      label: How did you boot it?
+      options:
+        - Live USB, UEFI
+        - Live USB, BIOS
+        - Installed system
+        - Virtual machine
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant output or drag in a screenshot. Remove anything private first.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the known issues list (docs/releases/KNOWN_ISSUES.md).
+          required: true
+        - label: I removed passwords, keys and other private information from this report.
+          required: true
