@@ -12,7 +12,7 @@
    BIOS systems) are cleared by `ocean-shift-clear-once.service` after boot.
    If Ocean OS fails to finish booting, the choice repeats until cleared.
 5. NVIDIA: only RTX 20 / GTX 16 series and newer (open kernel modules).
-6. Encrypted installs use LUKS1 (see SECURITY_AUDIT S3).
+6. Encrypted installs use LUKS1 (see docs/internal/security/SECURITY_AUDIT.md S3).
 7. The SDDM login screen runs on Wayland (experimental upstream).
 8. `/etc/pacman.conf` is shipped by Ocean; pacman updates may leave a
    `.pacnew` file to merge.

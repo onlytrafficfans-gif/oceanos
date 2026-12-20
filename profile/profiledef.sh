@@ -2,12 +2,12 @@
 # shellcheck disable=SC2034
 # ---------------------------------------------------------------------------
 #  Ocean OS - archiso profile definition
-#  To rename the distro: ../rename.sh "NewName"
+#  Names live in this profile folder (no rename script).
 # ---------------------------------------------------------------------------
 
 iso_name="ocean-os"
 iso_label="OCEAN_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
-iso_publisher="Ocean OS"
+iso_publisher="Metallic V1"
 iso_application="Ocean OS Live / Install"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="arch"
