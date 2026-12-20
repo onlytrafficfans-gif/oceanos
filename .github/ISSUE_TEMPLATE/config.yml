@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/onlytrafficfans-gif/oceanos/security/advisories/new
+    about: Report security problems privately. Do not open a public issue for them.
+  - name: Questions and build help
+    url: https://github.com/onlytrafficfans-gif/oceanos/blob/main/CONTRIBUTING.md
+    about: Read the contributing guide for build and test steps.

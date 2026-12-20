@@ -105,6 +105,10 @@ ocean/
         └── usr/share/          theme, wallpaper, logo, splash
 ```
 
+## Contributing
+
+Bug reports, feature ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for build and test steps, and please read the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 Ocean OS is free software under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE), [NOTICE](NOTICE) for third-party credits, and [TRADEMARK.md](TRADEMARK.md) for the names and logo.
