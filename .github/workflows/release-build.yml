@@ -1,0 +1,55 @@
+# Turns an ISO that was already built (a "Build Ocean OS ISO" run) into a
+# GitHub Release, without building again. Started by hand only.
+# The repository is private, so the release is visible only to people who
+# have access to the repository.
+name: Release an existing build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the 'Build Ocean OS ISO' run whose ISO to release"
+        required: true
+      name:
+        description: "Release name"
+        required: true
+        default: "Ocean OS test build 1"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ocean-os-iso
+          path: out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check the parts against the checksum
+        run: |
+          cd out && ls -lh
+          ISO=$(basename *.iso.sha256 .sha256)
+          cat "$ISO".part* | sha256sum -c <(sed "s|  .*|  -|" "$ISO.sha256")
+          for f in *; do [ "$(stat -c %s "$f")" -lt 2147483648 ] || { echo "$f is over 2 GB"; exit 1; }; done
+          echo "ISO=$ISO" >> "$GITHUB_ENV"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build-${{ inputs.run_id }}
+          name: ${{ inputs.name }}
+          prerelease: true
+          body: |
+            First Ocean OS test build (not yet tested on real hardware). Built by run ${{ inputs.run_id }}.
+
+            Download every `.part` file and the `.sha256` file into one folder, then join and check them:
+            - Mac / Linux:
+              `cat ${{ env.ISO }}.part* > ${{ env.ISO }}`
+              `shasum -a 256 -c ${{ env.ISO }}.sha256`
+            - Windows (PowerShell): `cmd /c copy /b ${{ env.ISO }}.part* ${{ env.ISO }}`
+
+            VirtualBox: Arch Linux (64-bit), 8 GB RAM, 4 CPUs, 80 GB disk, System > Enable EFI, Display VMSVGA 128 MB.
+          files: out/*
