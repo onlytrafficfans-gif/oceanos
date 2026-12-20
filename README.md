@@ -1,5 +1,7 @@
 # Ocean OS 0.1
 
+![Ocean OS default wallpaper: golden sand with waves at the edges and the embossed Ocean OS monogram with the words "Ocean OS"](docs/images/ocean-os-wallpaper.jpg)
+
 Ocean OS is a desktop Linux distribution published by MV1 (Metallic V1). It is built on Arch Linux, a rolling release, so you get new kernels, graphics drivers and desktop software as they come out, without big yearly upgrades.
 
 > **Status: pre-release.** The ISO has not yet been built or tested in a virtual machine. See [known issues](docs/releases/KNOWN_ISSUES.md).
